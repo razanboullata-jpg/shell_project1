@@ -1,2 +1,45 @@
 #!/bin/bash
 #this is a test for editing
+main_menu() {
+while true
+do
+echo "================================"
+echo " TASK MANAGER"
+echo "================================"
+echo "1. Manage Projects"
+echo "2. Add Task"
+echo "3. Update Task"
+echo "4. Change Task Status"
+echo "5. Delete Task"
+echo "6. List Tasks"
+echo "7. Search Tasks"
+echo "8. Deadline View"
+echo "9. Blocked Tasks Report"
+echo "10. Project Progress Report"
+echo "11. Statistics Summary"
+echo "12. Export Completed Tasks"
+echo "13. Activity History"
+echo "0. Exit"
+echo "================================"
+
+read -r -p "Enter your choice: " choice
+
+case "$choice" in
+1) manage_projects ;;
+2) add_task ;;
+3) update_task ;;
+4) change_task_status ;;
+5) delete_task ;;
+6) list_tasks ;;
+7) search_tasks ;;
+8) deadline_view ;;
+9) show_blocked_tasks ;;
+10) project_progress_report ;;
+11) calculate_statistics ;;
+12) export_completed_tasks ;;
+13) activity_history ;;
+0) echo "Goodbye!"; exit 0 ;;
+*) echo "Invalid choice. Try again." ;;
+esac
+done
+}
