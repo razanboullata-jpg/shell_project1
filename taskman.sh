@@ -1,7 +1,6 @@
 #!/bin/bash
-#this is a test for editing
 main_menu() {
-while true
+while true  #infinite loop
 do
 echo "================================"
 echo " TASK MANAGER"
@@ -22,7 +21,7 @@ echo "13. Activity History"
 echo "0. Exit"
 echo "================================"
 
-read -r -p "Enter your choice: " choice
+read -r -p "Enter your choice: " choice #-r to get input from user and -p to display "enter your choice" before user enters their choice
 
 case "$choice" in
 1) manage_projects ;;
