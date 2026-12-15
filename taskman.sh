@@ -37,8 +37,8 @@ case "$choice" in      #to check the value stored in choice that the user entere
 11) calculate_statistics ;;
 12) export_completed_tasks ;;
 13) activity_history ;;
-0) echo "Goodbye!"; exit 0 ;;
-*) echo "Invalid choice. Try again." ;;
+0) echo "Goodbye!"; exit 0 ;;    #closes the programe successfully
+*) echo "Invalid choice. Try again." ;;   #anything that didnt match the input that was enetered by the user
 esac
 done
 }
