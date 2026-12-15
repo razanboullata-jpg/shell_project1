@@ -23,7 +23,7 @@ echo "================================"
 
 read -r -p "Enter your choice: " choice #-r to get input from user and -p to display "enter your choice" before user enters their choice
 
-case "$choice" in
+case "$choice" in      #to check the value stored in choice that the user entered and run its task
 1) manage_projects ;;
 2) add_task ;;
 3) update_task ;;
