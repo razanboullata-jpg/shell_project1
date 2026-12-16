@@ -6,12 +6,13 @@ counters_file="$data_dir/counters.txt"
 activity_file="$data_dir/activity.log"
 notification_file="$data_dir/notifications.log"
 
-TODAY="${TODAY:-$(date +%F)}" #$f gives the date format like this=year-month-day
+TODAY="${TODAY:-$(date +%F)}"  #if Today already has a value it will use that value if its empty it will use the date from date _$F
+#$F gives the date format like this=year-month-day
 
 main_menu() {
 while true  #infinite loop
 do
-echo "================================"
+echo "================================"   #will print these options dor the user to choose from
 echo " TASK MANAGER"
 echo "================================"
 echo "1. Manage Projects"
@@ -32,7 +33,7 @@ echo "================================"
 
 read -r -p "Enter your choice: " choice #-r to get input from user and -p to display "enter your choice" before user enters their choice
 
-case "$choice" in      #to check the value stored in choice that the user entered and run its task
+case "$choice" in      #to check the value stored in choice that the user has entered and run its task
 1) manage_projects ;;
 2) add_task ;;
 3) update_task ;;
@@ -46,8 +47,8 @@ case "$choice" in      #to check the value stored in choice that the user entere
 11) calculate_statistics ;;
 12) export_completed_tasks ;;
 13) activity_history ;;
-0) echo "Goodbye!"; exit 0 ;;    #closes the programe successfully
-*) echo "Invalid choice. Try again." ;;   #anything that didnt match the input that was enetered by the user
+0) echo "Goodbye!"; exit 0 ;;    #closes the program successfully
+*) echo "Invalid choice. Try again." ;;   #* means anything that didnt match the input that was enetered by the user
 esac
 done
 }
