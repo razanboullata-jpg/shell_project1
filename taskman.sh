@@ -110,7 +110,7 @@ fi
 
 while  read -r line #will keep being in the loop until it reads all the lines
 do
-project_id=$(echo "$line" | cut -d'|' =f1)  #first it will print the entire line then it will separate the informations and take the first field
+project_id=$(echo "$line" | cut -d'|' -f1)  #first it will print the entire line then it will separate the informations and take the first field
 project_name=$(echo "$line" | cut -d'|' -f2) #we use $(...) to save the results in projects_name
 project_owner=$(echo "$line" | cut -d'|' -f3)
 created_date=$(echo "$line" | cut -d'|' -f4)
