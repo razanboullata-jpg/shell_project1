@@ -129,32 +129,32 @@ echo "===== ARCHIVE PROJECT ====="
 
 read -r -p "Enter project ID: " archive_id
 
-temp_file="$projects_file.tmp"
-> "$temp_file"
+temp_file="$projects_file.tmp" #creates a variable that stores the path of a temporary file
+> "$temp_file"  #we use a temp _file to update the project information without directly editing the original file
 
-found=0
+found=0  #means we haven't found the project yet
 
-while read -r line
+while read -r line   #it will start to read lines from projects_file
 do
-project_id=$(echo "$line" | cut -d'|' -f1)
+project_id=$(echo "$line" | cut -d'|' -f1) #will store the ID for the projects saved in projects_file
 
-if [ "$project_id" = "$archive_id" ]
+if [ "$project_id" = "$archive_id" ]   #it will chech whether the ID of the project matches the ID of the project the user wants to archive
 then
-proname=$(echo "$line" | cut -d'|' -f2)
-owner=$(echo "$line" | cut -d'|' -f3)
-created_date=$(echo "$line" | cut -d'|' -f4)
+proname=$(echo "$line" | cut -d'|' -f2) #then we will get the project name from field 2
+owner=$(echo "$line" | cut -d'|' -f3) # and owner's name from field 3
+created_date=$(echo "$line" | cut -d'|' -f4)   #and the creation date from field 4
 
-echo "$project_id|$proname|$owner|$created_date|Archived" >> "$temp_file"
+echo "$project_id|$proname|$owner|$created_date|Archived" >> "$temp_file"   #it writes the project's information into the temporary file, but changes its status to Archived
 
-found=1
-else
-echo "$line" >> "$temp_file"
+found=1   #means we found the project
+else   #if project IDs didn't match we enter here
+echo "$line" >> "$temp_file"   # writes the original project information without changing anything and it adds that line to the temporary file
 fi
 done < "$projects_file"
 
-mv "$temp_file" "$projects_file"
+mv "$temp_file" "$projects_file"   #mv means move (it will replace the original projects file with the temporary file)
 
-if [ "$found" -eq 1 ]
+if [ "$found" -eq 1 ]  # check whether the project is found
 then
 echo "Project archived successfully!"
 else
