@@ -278,13 +278,13 @@ while true
 do
 read -r -p "Enter due date (YYYY-MM-DD): " due_date
 
-if date -d "$due_date" >/dev/null 2>&1 &&
-[ "$(date -d "$due_date" +%F)" = "$due_date" ] &&
-[[ "$due_date" > "$TODAY" || "$due_date" = "$TODAY" ]]
+if date -d "$due_date" >/dev/null 2>&1 &&  #to check whether the date is valid (date -d it asks linus to understand the date that was entered 
+[ "$(date -d "$due_date" +%F)" = "$due_date" ] && # we check the data format if correct (should be written like 2020-12-22 for example)
+[[ "$due_date" > "$TODAY" || "$due_date" = "$TODAY" ]] # id the date entered is equal to today's date or greater than today's date the date is valid
 then
-break
+break  # if all that is correct the date is right and it will break out of the loop
 else
-echo "Invalid date or date is in the past."
+echo "Invalid date or date is in the past."  #other than that the date is invalid and the user needs to reeneter the date
 fi
 done
 
@@ -308,13 +308,14 @@ read -r -p "Enter dependencies (task IDs separated by commas, or -): " depends
 
 valid=1  #dependencies are currently considered valid
 
-if [ "$depends" != "-" ]
+if [ "$depends" != "-" ]  # if the task has no dependencies
 then
-for dep in $(echo "$depends" | tr ',' ' ')
+for dep in $(echo "$depends" | tr ',' ' ') # will separate the IDs
 do
-if ! grep -q "^$dep|" "$tasks_file"
+if ! grep -q "^$dep|" "$tasks_file"  #will check if the task exists (grep -q will search for the ID in tasks_file)
+#^ means the beginning of the line / $dep is the task ID / | is the separator after the task ID / and then the file from where to search in
 then
-valid=0
+valid=0 
 break
 fi
 done
