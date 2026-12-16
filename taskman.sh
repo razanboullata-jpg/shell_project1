@@ -1,18 +1,19 @@
 #!/bin/bash
-data_dir="./data"  # will create a variable called data_dir and stored in it the folder data 
-projects_file="$data_dir/projects.txt"  # will create a variable called projects_file and stores inside it the file prjects.txt so it make it shorter and easier when writing the code
-tasks-file="$data_dir/tasks.txt"
+
+data_dir="./data"  # will create a variable called data_dir and store in it the folder data
+projects_file="$data_dir/projects.txt"  # will create a variable called projects_file and store inside it the file projects.txt so it makes it shorter and easier when writing the code
+tasks_file="$data_dir/tasks.txt"
 counters_file="$data_dir/counters.txt"
 activity_file="$data_dir/activity.log"
 notification_file="$data_dir/notifications.log"
 
-TODAY="${TODAY:-$(date +%F)}"  #if Today already has a value it will use that value if its empty it will use the date from date _$F
+TODAY="${TODAY:-$(date +%F)}"  #if Today already has a value it will use that value if it's empty it will use the date from date +%F
 #$F gives the date format like this=year-month-day
 
 main_menu() {
 while true  #infinite loop
 do
-echo "================================"   #will print these options dor the user to choose from
+echo "================================"   #will print these options for the user to choose from
 echo " TASK MANAGER"
 echo "================================"
 echo "1. Manage Projects"
@@ -48,42 +49,57 @@ case "$choice" in      #to check the value stored in choice that the user has en
 12) export_completed_tasks ;;
 13) activity_history ;;
 0) echo "Goodbye!"; exit 0 ;;    #closes the program successfully
-*) echo "Invalid choice. Try again." ;;   #* means anything that didnt match the input that was enetered by the user
+*) echo "Invalid choice. Try again." ;;   #* means anything that didn't match the input that was entered by the user
 esac
 done
 }
+
 manage_projects(){  #created a function called manage_projects
+
 echo "==== MANAGE PROJECTS ===="  #will display these options on the screen
 echo "1.Add project"
 echo "2.List projects"
 echo "3.Archive project"
-echo "0.To go back the the main menu"
+echo "0.To go back to the main menu"
 
-read -r -p "enter your choice" choice
+read -r -p "enter your choice: " choice
+
 case "$choice" in 
 1) add_projects ;;    #;; marks the end of each case
-2) list_projects;;
-3) achive_projects;;
-0) return ;;   # will exit this function and go back the main menu
-*) "invalid choice";;
+2) list_projects ;;
+3) archive_projects ;;
+0) return ;;   # will exit this function and go back to the main menu
+*) echo "invalid choice" ;;
 esac
 }
 
 add_projects(){
-read -r -p "enter project name:" proname
-read -r -p "enter owner's name:" owner
+
+read -r -p "enter project name: " proname
+read -r -p "enter owner's name: " owner
+
 project_number=$(grep "^last_project=" "$counters_file" | cut -d'=' -f2) #will grep the beginning of the line that starts with last_project in the counters_file
 #then it will move to the next command that will separate it in half and take the second part which is the number of the project
-project_number=$((project_number + 1)) # will add one to the number of project because we are adding another one 
-project_id="$project_number" #project's ID is the same as the projects number
-created_date="$TODAY"  
+
+project_number=$((project_number + 1)) # will add one to the number of projects because we are adding another one
+
+project_id="$project_number" #project's ID is the same as the project's number
+
+created_date="$TODAY"
 status="Active"
+
 echo "$project_id|$proname|$owner|$created_date|$status" >> "$projects_file" #will print this at the end of projects_file
-echo "last_project=$project_number" > "$counters_file""    #to replace the old contant in the file we use >
-echo "last_task=$(grep "^last_task=" "$counters_file" | cut -d'=' -f2)" >> "$counters_file"    #
+
+# Save the old task number before replacing the counters file
+last_task=$(grep "^last_task=" "$counters_file" | cut -d'=' -f2)
+
+echo "last_project=$project_number" > "$counters_file"    #to replace the old content in the file we use >
+echo "last_task=$last_task" >> "$counters_file"    #
+
 echo "Project added successfully!"
 echo "Project ID: $project_id"
 }
+
 
 
 
