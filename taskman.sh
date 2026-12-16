@@ -1,4 +1,3 @@
-
 #!/bin/bash
 
 data_dir="./data" # will create a variable called data_dir and store in it the folder data
@@ -10,7 +9,7 @@ notification_file="$data_dir/notifications.log"
 
 mkdir -p "$data_dir" # create the data folder if it does not already exist
 
-touch "$projects_file"  # create all files if they do not already exist
+touch "$projects_file" # create all files if they do not already exist
 touch "$tasks_file"
 touch "$activity_file"
 touch "$notification_file"
@@ -21,23 +20,23 @@ echo "last_project=0" > "$counters_file"
 echo "last_task=0" >> "$counters_file"
 fi
 
-if ! grep -q "^last_project=" "$counters_file"; then  # Check if the project counter exists
+if ! grep -q "^last_project=" "$counters_file"; then # Check if the project counter exists
 echo "last_project=0" >> "$counters_file"
 fi
 
-if ! grep -q "^last_task=" "$counters_file"; then# Check if the task counter exists
+if ! grep -q "^last_task=" "$counters_file"; then # Check if the task counter exists
 echo "last_task=0" >> "$counters_file"
 fi
 
-TODAY="${TODAY:-$(date +%F)}"#if Today already has a value it will use that value if it's empty it will use the date from date +%F
+TODAY="${TODAY:-$(date +%F)}" #if Today already has a value it will use that value if it's empty it will use the date from date +%F
 #$F gives the date format like this=year-month-day
 
 main_menu() {
 
-while true  #infinite loop
+while true #infinite loop
 do
 echo ""
-echo "================================"   #will print these options for the user to choose from
+echo "================================" #will print these options for the user to choose from
 echo " TASK MANAGER"
 echo "================================"
 echo "1. Manage Projects"
@@ -56,10 +55,10 @@ echo "13. Activity History"
 echo "0. Exit"
 echo "================================"
 
-read -r -p "Enter your choice: " choice   #-r to get input from user and -p to display "enter your choice" before user enters their choice
+read -r -p "Enter your choice: " choice #-r to get input from user and -p to display "enter your choice" before user enters their choice
 echo ""
 
-case "$choice" in  #to check the value stored in choice that the user has entered and run its task
+case "$choice" in #to check the value stored in choice that the user has entered and run its task
 1) manage_projects ;;
 2) add_task ;;
 3) update_task ;;
@@ -73,18 +72,18 @@ case "$choice" in  #to check the value stored in choice that the user has entere
 11) calculate_statistics ;;
 12) export_completed_tasks ;;
 13) activity_history ;;
-0) echo "Goodbye!"; exit 0 ;;   #closes the program successfully
+0) echo "Goodbye!"; exit 0 ;; #closes the program successfully
 *) echo "Invalid choice. Try again." ;;
 esac
 done
 }
 
 
-manage_projects() {  #created a function called manage_projects
+manage_projects() { #created a function called manage_projects
 while true
 do
 echo ""
-echo "==== MANAGE PROJECTS ===="   #will display these options on the screen
+echo "==== MANAGE PROJECTS ====" #will display these options on the screen
 echo "1. Add project"
 echo "2. List projects"
 echo "3. Archive project"
@@ -95,10 +94,10 @@ read -r -p "Enter your choice: " choice
 echo ""
 
 case "$choice" in
-1) add_projects ;;    #;; marks the end of each case
+1) add_projects ;; #;; marks the end of each case
 2) list_projects ;;
 3) archive_projects ;;
-0) return ;;  # will exit this function and go back to the main menu
+0) return ;; # will exit this function and go back to the main menu
 *) echo "Invalid choice" ;;
 esac
 done
@@ -115,22 +114,22 @@ read -r -p "Enter project name: " proname
 read -r -p "Enter owner's name: " owner
 echo ""
 
-project_number=$(grep "^last_project=" "$counters_file" | cut -d'=' -f2)   #will grep the beginning of the line that starts with last_project in the counters_file
+project_number=$(grep "^last_project=" "$counters_file" | cut -d'=' -f2) #will grep the beginning of the line that starts with last_project in the counters_file
 #then it will move to the next command that will separate it in half and take the second part which is the number of the project
 
-project_number=$((project_number + 1))  # will add one to the number of projects because we are adding another one
-project_id=$(printf "P%03d" "$project_number")   #will print the id number in a spacific format for example (p001)
+project_number=$((project_number + 1)) # will add one to the number of projects because we are adding another one
+project_id=$(printf "P%03d" "$project_number") #will print the id number in a spacific format for example (p001)
 
 created_date="$TODAY"
 status="Active"
 
-echo "$project_id|$proname|$owner|$created_date|$status" >> "$projects_file"  #will print this at the end of projects_file because >> is used to add new text at the end of the file without deleting the old content
+echo "$project_id|$proname|$owner|$created_date|$status" >> "$projects_file" #will print this at the end of projects_file because >> is used to add new text at the end of the file without deleting the old content
 
 
-last_task=$(grep "^last_task=" "$counters_file" | cut -d'=' -f2)  # Save the old task number before replacing the counters file
+last_task=$(grep "^last_task=" "$counters_file" | cut -d'=' -f2) # Save the old task number before replacing the counters file
 
-echo "last_project=$project_number" > "$counters_file"    #to replace the old content in the file we use >
-echo "last_task=$last_task" >> "$counters_file"   #add another line and not replace
+echo "last_project=$project_number" > "$counters_file" #to replace the old content in the file we use >
+echo "last_task=$last_task" >> "$counters_file" #add another line and not replace
 
 echo ""
 echo "Project added successfully!"
@@ -145,8 +144,7 @@ echo ""
 echo "========== PROJECT LIST =========="
 echo ""
 
-if [ ! -s "$projects_file" ]  #if projects_file is empty it will tell the user that there's no projects found
-then
+if [ ! -s "$projects_file" ] #if projects_file is empty it will tell the user that there's no projects found
 then
 echo "No projects found."
 echo ""
@@ -166,6 +164,7 @@ echo ""
 done < "$projects_file" #very very important (means it will read the input from file named projects_file)
 }
 
+
 archive_projects() {
 echo ""
 echo "========== ARCHIVE PROJECT =========="
@@ -175,7 +174,7 @@ read -r -p "Enter project ID: " archive_id
 echo ""
 
 temp_file="$projects_file.tmp" #creates a variable that stores the path of a temporary file
-> "$temp_file"#we use a temp _file to update the project information without directly editing the original file
+> "$temp_file" #we use a temp _file to update the project information without directly editing the original file
 
 found=0 #means we haven't found the project yet
 already_archived=0
@@ -183,7 +182,7 @@ already_archived=0
 while IFS='|' read -r project_id proname owner created_date status
 do
 
-if [ "$project_id" = "$archive_id" ]#it will check whether the ID of the project matches the ID of the project the user wants to archive
+if [ "$project_id" = "$archive_id" ] #it will check whether the ID of the project matches the ID of the project the user wants to archive
 then
 found=1 #means we found the project
 
@@ -195,7 +194,7 @@ status="Archived"
 fi
 fi
 
-echo "$project_id|$proname|$owner|$created_date|$status" >> "$temp_file"  #it writes the project's information into the temporary file, but changes its status to archived
+echo "$project_id|$proname|$owner|$created_date|$status" >> "$temp_file" #it writes the project's information into the temporary file, but changes its status to archived
 done < "$projects_file"
 
 echo ""
@@ -209,7 +208,7 @@ else
 mv "$temp_file" "$projects_file" #mv means move (it will replace the original projects file with the temporary file)
 echo "Project archived successfully!"
 fi
-else  
+else
 echo "Project not found."
 fi
 
@@ -217,43 +216,46 @@ rm -f "$temp_file" #to delete the temporary file stored in the variable temp_fil
 echo ""
 }
 
+
 add_task(){
+echo ""
 echo "========== ADD TASK =========="
+echo ""
 
 # Choose an active project
 while true
-do 
-read -r -p "Enter project ID: " project_id  #we put it in a loop because if the user entered a wrong ID the program will tell him to reenter the right ID for the project
-found=0  #will give zero if we haven't found the project yet
+do
+read -r -p "Enter project ID: " project_id #we put it in a loop because if the user entered a wrong ID the program will tell him to reenter the right ID for the project
+found=0 #will give zero if we haven't found the project yet
 
 while IFS="|" read -r id name owner created status #this will read one line at a time in projects.txt file
 #IFS="|" this will separate the line whenever it sees a |
 do
-if [ "$id" = "$project_id" ] && [ "$status" = "Active" ]  #will check two conditions if the user entered an ID that is equal to a ID in the file and whether stattus is active
+if [ "$id" = "$project_id" ] && [ "$status" = "Active" ] #will check two conditions if the user entered an ID that is equal to a ID in the file and whether stattus is active
 then
-found=1  #if both of them are right means we found the correct active project
-break  # will stop the loop
+found=1 #if both of them are right means we found the correct active project
+break # will stop the loop
 fi
-done < "$projects_file"   #loop reads the projects from projects.txt file
+done < "$projects_file" #loop reads the projects from projects.txt file
 
 if [ "$found" -eq 1 ] # will check id found will get out of the loop
 then
 break
-else  # if didnt found will tell  you to try again
+else # if didnt found will tell you to try again
 echo "Project not found or archived. Try again."
 fi
 done
 
 #to enter task title
-while true  #keep asking until the title is right 
+while true #keep asking until the title is right
 do
 read -r -p "Enter task title: " title
 
-if [ -z "$title" ||[[ "$title"==*"|"* ]  #-z will check if the title is empty and checks if the title contains | (* used if any characters appear before or after the pipe)
+if [ -z "$title" ] || [[ "$title" == *"|"* ]] #-z will check if the title is empty and checks if the title contains | (* used if any characters appear before or after the pipe)
 then
-echo "Title cannot be empty or contain |." 
+echo "Title cannot be empty or contain |."
 else
-break   # get out of the loop and the title is correct
+break # get out of the loop and the title is correct
 fi
 done
 
@@ -264,8 +266,8 @@ read -r -p "Enter priority (High/Medium/Low): " priority
 
 case "$priority" in
 High|high) priority="High";
-break ;;  # will stop the loop
-Medium|medium) priority="Medium"; 
+break ;; # will stop the loop
+Medium|medium) priority="Medium";
 break ;;
 Low|low) priority="Low";
 break ;;
@@ -278,13 +280,13 @@ while true
 do
 read -r -p "Enter due date (YYYY-MM-DD): " due_date
 
-if date -d "$due_date" >/dev/null 2>&1 &&  #to check whether the date is valid (date -d it asks linus to understand the date that was entered 
+if date -d "$due_date" >/dev/null 2>&1 && #to check whether the date is valid (date -d it asks linus to understand the date that was entered
 [ "$(date -d "$due_date" +%F)" = "$due_date" ] && # we check the data format if correct (should be written like 2020-12-22 for example)
 [[ "$due_date" > "$TODAY" || "$due_date" = "$TODAY" ]] # id the date entered is equal to today's date or greater than today's date the date is valid
 then
-break  # if all that is correct the date is right and it will break out of the loop
+break # if all that is correct the date is right and it will break out of the loop
 else
-echo "Invalid date or date is in the past."  #other than that the date is invalid and the user needs to reeneter the date
+echo "Invalid date or date is in the past." #other than that the date is invalid and the user needs to reeneter the date
 fi
 done
 
@@ -293,29 +295,29 @@ while true
 do
 read -r -p "Enter category (one word): " category
 
-if [[ "$category" =~ ^[a-zA-Z]+$ ]]  #it will check if it begins with a letter (upper case or lower) it is suppose to be a one word and doesn't contain any numbers
+if [[ "$category" =~ ^[a-zA-Z]+$ ]] #it will check if it begins with a letter (upper case or lower) it is suppose to be a one word and doesn't contain any numbers
 then
-break  # get out of the loop the category is right 
+break # get out of the loop the category is right
 else
-echo "Category must contain letters only."  # reenter category
+echo "Category must contain letters only." # reenter category
 fi
 done
 
-#to enter dependencies  
+#to enter dependencies
 while true
 do
 read -r -p "Enter dependencies (task IDs separated by commas, or -): " depends
 
-valid=1  #dependencies are currently considered valid
+valid=1 #dependencies are currently considered valid
 
-if [ "$depends" != "-" ]  # if the task has no dependencies
+if [ "$depends" != "-" ] # if the task has no dependencies
 then
 for dep in $(echo "$depends" | tr ',' ' ') # will separate the IDs
 do
-if ! grep -q "^$dep|" "$tasks_file"  #will check if the task exists (grep -q will search for the ID in tasks_file)
+if ! grep -q "^$dep|" "$tasks_file" #will check if the task exists (grep -q will search for the ID in tasks_file)
 #^ means the beginning of the line / $dep is the task ID / | is the separator after the task ID / and then the file from where to search in
 then
-valid=0 
+valid=0
 break
 fi
 done
@@ -335,11 +337,11 @@ do
 read -r -p "Enter recurrence (none/daily/weekly/monthly): " recurrence
 
 case "$recurrence" in
-none|None) recurrence="none"; 
+none|None) recurrence="none";
 break ;;
-daily|Daily) recurrence="daily"; 
+daily|Daily) recurrence="daily";
 break ;;
-weekly|Weekly) recurrence="weekly"; 
+weekly|Weekly) recurrence="weekly";
 break ;;
 monthly|Monthly) recurrence="monthly";
 break ;;
@@ -347,31 +349,33 @@ break ;;
 esac
 done
 
-# ID for the task 
-last_task=$(grep "^last_task=" "$counters_file" | cut -d'=' -f2)  # will grep the last task that is stored in counters_file
-last_project=$(grep "^last_project=" "$counters_file" | cut -d'=' -f2)  #will grep the last prject
+# ID for the task
+last_task=$(grep "^last_task=" "$counters_file" | cut -d'=' -f2) # will grep the last task that is stored in counters_file
+last_project=$(grep "^last_project=" "$counters_file" | cut -d'=' -f2) #will grep the last prject
 
 last_task=$((last_task + 1)) # add one to the task because we just added another one
 task_id=$(printf "T%03d" "$last_task") # task id will be in a unique format for example (T003)
 
-created_date="$TODAY"  # will save today's date as the creation date
-status="Pending"  # pending because we just created a new task so we haven't started working on it yet
-completed_date="-"  #because the task hasn't been completed
+created_date="$TODAY" # will save today's date as the creation date
+status="Pending" # pending because we just created a new task so we haven't started working on it yet
+completed_date="-" #because the task hasn't been completed
 
 #now we will save the task in the tasks.txt file
-echo "$task_id|$project_id|$title|$priority|$status|$due_date|$category|$depends_on|$recurrence|$created_date|$completed_date" >> "$tasks_file"
+echo "$task_id|$project_id|$title|$priority|$status|$due_date|$category|$depends|$recurrence|$created_date|$completed_date" >> "$tasks_file"
 # we wrote >> because we wnat to add a new task without deleting the previous one
 
 # update counters
-echo "last_project=$last_project" > "$counters_file"  #we used >> so we can replace the old contents of the file 
-echo "last_task=$last_task" >> "$counters_file"   # we added a new line without deleting the old
+echo "last_project=$last_project" > "$counters_file" #we used >> so we can replace the old contents of the file
+echo "last_task=$last_task" >> "$counters_file" # we added a new line without deleting the old
 
 
 # Record activity
-echo "[$(date '+%F %T')] ADD_TASK $task_id - $title" >> "$activity_file"  # this will store the date and time in detials in the activity.log file
+echo "[$(date '+%F %T')] ADD_TASK $task_id - $title" >> "$activity_file" # this will store the date and time in detials in the activity.log file
 #will look something like this = [2026-12-1 20:22:12]
+echo ""
 echo "Task added successfully!!!!"
 echo "Task ID: $task_id"
-
+echo ""
 }
+
 main_menu
