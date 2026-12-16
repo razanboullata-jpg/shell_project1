@@ -1,4 +1,13 @@
 #!/bin/bash
+if [ ! -f "$COUNTERS_FILE" ];
+then
+echo "LAST_PROJECT=0" > "$COUNTERS_FILE"
+echo "LAST_TASK=0" >> "$COUNTERS_FILE"
+fi
+
+TODAY="${TODAY:-$(date +%F)}"
+
+
 main_menu() {
 while true  #infinite loop
 do
