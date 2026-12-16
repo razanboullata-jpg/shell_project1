@@ -181,11 +181,7 @@ echo "Project not found."
 fi
 }
 
-change_task_status(){}
+change_task_status(){ : 
+}
 
 main_menu
-
-
-
-
-
