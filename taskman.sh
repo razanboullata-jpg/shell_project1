@@ -163,7 +163,7 @@ echo "Project not found."
 fi
 }
 
-Change Task Status(){
+change_task_status(){
 
 
 
