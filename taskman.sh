@@ -82,6 +82,7 @@ project_number=$(grep "^last_project=" "$counters_file" | cut -d'=' -f2) #will g
 #then it will move to the next command that will separate it in half and take the second part which is the number of the project
 
 project_number=$((project_number + 1)) # will add one to the number of projects because we are adding another one
+project_id=$(printf "P%03d" "$project_number") #this will print the ID in a spacific format( P means the project ID starts with the letter P and 03 means the number must occupy at least 3 digits)
 
 project_id="$project_number" #project's ID is the same as the project's number
 
