@@ -88,19 +88,53 @@ project_id="$project_number" #project's ID is the same as the project's number
 created_date="$TODAY"
 status="Active"
 
-echo "$project_id|$proname|$owner|$created_date|$status" >> "$projects_file" #will print this at the end of projects_file
+echo "$project_id|$proname|$owner|$created_date|$status" >> "$projects_file" #will print this at the end of projects_file because >> is used to add new text at the end of the file without deleting the old content
 
-# Save the old task number before replacing the counters file
-last_task=$(grep "^last_task=" "$counters_file" | cut -d'=' -f2)
+last_task=$(grep "^last_task=" "$counters_file" | cut -d'=' -f2) # Save the old task number before replacing the counters file
 
 echo "last_project=$project_number" > "$counters_file"    #to replace the old content in the file we use >
-echo "last_task=$last_task" >> "$counters_file"    #
+echo "last_task=$last_task" >> "$counters_file"    #add another line and not replace
 
 echo "Project added successfully!"
 echo "Project ID: $project_id"
 }
+list_projects(){
+echo "========== PROJECT LIST =========="
+
+if [ ! -s "$projects_file" ]  #if projects_file is empty it will tell the user that there's no projects found
+then
+echo "No projects found"
+return  #will stop the current function and go back to the previous function which is manage_projects
+fi
+
+while  read -r line #will keep being in the loop until it reads all the lines
+do
+project_id=$(echo "$line" | cut -d'|' =f1)
+project_name=$(echo "$line" | cut -d'|' -f2)
+project_owner=$(echo "$line" | cut -d'|' -f3)
+created_date=$(echo "$line" | cut -d'|' -f4)
+status=$(echo "$line" | cut -d'|' -f5)
+
+echo "project id = $project_id" 
+echo "project name = $project_name" 
+echo "project owner = $project_owner" 
+echo "created date= $created_date" 
+echo "status= $status" 
+echo "================================="
+done < "$projects_file"
 
 
 
+
+echo "Project ID: $project_id"
+echo "Project Name: $proname"
+echo "Owner: $owner"
+echo "Created Date: $created_date"
+echo "Status: $status"
+echo "--------------------------------"
+done < "$projects_file"
+
+}
+archive_projects(){
 
 
