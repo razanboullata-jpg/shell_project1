@@ -125,7 +125,42 @@ done < "$projects_file"  #very very important (means it will read the input from
 }
 
 archive_projects(){
+echo "===== ARCHIVE PROJECT ====="
 
+read -r -p "Enter project ID: " archive_id
+
+temp_file="$projects_file.tmp"
+> "$temp_file"
+
+found=0
+
+while read -r line
+do
+project_id=$(echo "$line" | cut -d'|' -f1)
+
+if [ "$project_id" = "$archive_id" ]
+then
+proname=$(echo "$line" | cut -d'|' -f2)
+owner=$(echo "$line" | cut -d'|' -f3)
+created_date=$(echo "$line" | cut -d'|' -f4)
+
+echo "$project_id|$proname|$owner|$created_date|Archived" >> "$temp_file"
+
+found=1
+else
+echo "$line" >> "$temp_file"
+fi
+done < "$projects_file"
+
+mv "$temp_file" "$projects_file"
+
+if [ "$found" -eq 1 ]
+then
+echo "Project archived successfully!"
+else
+echo "Project not found."
+fi
+}
 
 
 
