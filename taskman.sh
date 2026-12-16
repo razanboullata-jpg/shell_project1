@@ -104,13 +104,13 @@ echo "========== PROJECT LIST =========="
 if [ ! -s "$projects_file" ]  #if projects_file is empty it will tell the user that there's no projects found
 then
 echo "No projects found"
-return  #will stop the current function and go back to the previous function which is manage_projects
+return  #will stop the current function and go back to the previous menu which is manage_projects
 fi
 
 while  read -r line #will keep being in the loop until it reads all the lines
 do
-project_id=$(echo "$line" | cut -d'|' =f1)
-project_name=$(echo "$line" | cut -d'|' -f2)
+project_id=$(echo "$line" | cut -d'|' =f1)  #first it will print the entire line then it will separate the informations and take the first field
+project_name=$(echo "$line" | cut -d'|' -f2) #we use $(...) to save the results in projects_name
 project_owner=$(echo "$line" | cut -d'|' -f3)
 created_date=$(echo "$line" | cut -d'|' -f4)
 status=$(echo "$line" | cut -d'|' -f5)
@@ -120,21 +120,15 @@ echo "project name = $project_name"
 echo "project owner = $project_owner" 
 echo "created date= $created_date" 
 echo "status= $status" 
-echo "================================="
-done < "$projects_file"
-
-
-
-
-echo "Project ID: $project_id"
-echo "Project Name: $proname"
-echo "Owner: $owner"
-echo "Created Date: $created_date"
-echo "Status: $status"
-echo "--------------------------------"
-done < "$projects_file"
-
+echo "=================================" #tp separate between projects
+done < "$projects_file"  #very very important (means it will read the input from file named projects_file)
 }
+
 archive_projects(){
+
+
+
+
+
 
 
