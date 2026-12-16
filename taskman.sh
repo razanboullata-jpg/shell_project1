@@ -42,3 +42,29 @@ case "$choice" in      #to check the value stored in choice that the user entere
 esac
 done
 }
+manage_projects(){  #created a function called manage_projects
+echo "==== MANAGE PROJECTS ===="  #will display these options on the screen
+echo "1.Add project"
+echo "2.List projects"
+echo "3.Archive project"
+echo "0.To go back the the main menu"
+
+read -r -p "enter your choice" choice
+case "$choice" in 
+1) add_projects ;;    #;; marks the end of each case
+2) list_projects;;
+3) achive_projects;;
+0) return ;;   # will exit this function and go back the main menu
+*) "invalid choice";;
+esac
+}
+
+add_projects(){
+read -r -p "enter project name:" projectname
+read -r -p "enter owners name:" name
+
+
+
+
+
+
