@@ -98,6 +98,7 @@ echo "last_task=$last_task" >> "$counters_file"    #add another line and not rep
 echo "Project added successfully!"
 echo "Project ID: $project_id"
 }
+
 list_projects(){
 echo "========== PROJECT LIST =========="
 
@@ -161,6 +162,7 @@ else
 echo "Project not found."
 fi
 }
+
 Change Task Status(){
 
 
