@@ -1,4 +1,3 @@
-
 #!/bin/bash
 
 data_dir="./data"  # will create a variable called data_dir and store in it the folder data
@@ -7,15 +6,6 @@ tasks_file="$data_dir/tasks.txt"
 counters_file="$data_dir/counters.txt"
 activity_file="$data_dir/activity.log"
 notification_file="$data_dir/notifications.log"
-
-mkdir -p "$data_dir"
-touch "$projects_file" "$tasks_file" "$activity_file" "$notification_file"
-
-if [ ! -f "$counters_file" ]
-then
-    echo "last_project=0" > "$counters_file"
-    echo "last_task=0" >> "$counters_file"
-fi
 
 TODAY="${TODAY:-$(date +%F)}"  #if Today already has a value it will use that value if it's empty it will use the date from date +%F
 #$F gives the date format like this=year-month-day
@@ -91,7 +81,6 @@ read -r -p "enter owner's name: " owner
 project_number=$(grep "^last_project=" "$counters_file" | cut -d'=' -f2) #will grep the beginning of the line that starts with last_project in the counters_file
 #then it will move to the next command that will separate it in half and take the second part which is the number of the project
 
-project_number=${project_number:-0}
 project_number=$((project_number + 1)) # will add one to the number of projects because we are adding another one
 
 project_id="$project_number" #project's ID is the same as the project's number
@@ -102,7 +91,6 @@ status="Active"
 echo "$project_id|$proname|$owner|$created_date|$status" >> "$projects_file" #will print this at the end of projects_file because >> is used to add new text at the end of the file without deleting the old content
 
 last_task=$(grep "^last_task=" "$counters_file" | cut -d'=' -f2) # Save the old task number before replacing the counters file
-last_task=${last_task:-0}
 
 echo "last_project=$project_number" > "$counters_file"    #to replace the old content in the file we use >
 echo "last_task=$last_task" >> "$counters_file"    #add another line and not replace
@@ -120,7 +108,7 @@ echo "No projects found"
 return  #will stop the current function and go back to the previous menu which is manage_projects
 fi
 
-while IFS= read -r line || [ -n "$line" ] #will keep being in the loop until it reads all the lines
+while  read -r line #will keep being in the loop until it reads all the lines
 do
 project_id=$(echo "$line" | cut -d'|' -f1)  #first it will print the entire line then it will separate the informations and take the first field
 project_name=$(echo "$line" | cut -d'|' -f2) #we use $(...) to save the results in projects_name
@@ -142,18 +130,12 @@ echo "===== ARCHIVE PROJECT ====="
 
 read -r -p "Enter project ID: " archive_id
 
-if [ -z "$archive_id" ]
-then
-echo "Project ID cannot be empty."
-return
-fi
-
 temp_file="$projects_file.tmp" #creates a variable that stores the path of a temporary file
 > "$temp_file"  #we use a temp _file to update the project information without directly editing the original file
 
 found=0  #means we haven't found the project yet
 
-while IFS= read -r line || [ -n "$line" ]   #it will start to read lines from projects_file
+while read -r line   #it will start to read lines from projects_file
 do
 project_id=$(echo "$line" | cut -d'|' -f1) #will store the ID for the projects saved in projects_file
 
@@ -181,7 +163,5 @@ echo "Project not found."
 fi
 }
 
-change_task_status(){ : 
-}
-
+change_task_status(){}
 main_menu
