@@ -72,8 +72,18 @@ esac
 add_projects(){
 read -r -p "enter project name:" projectname
 read -r -p "enter owners name:" name
-
-
+project_number=$(grep "^last_project=" "$counters_file" | cut -d'=' -f2) #will grep the beginning of the line that starts with last_project in the counters_file
+#then it will move to the next command that will separate it in half and take the second part which is the number of the project
+project_number=$((project_number + 1)) # will add one to the number of project because we are adding another one 
+project_id=$(printf "%d" "$project_number")
+created_date="$TODAY"  
+status="Active"
+echo "$project_id|$name|$owner|$created_date|$status" >> "$projects_file" #will print this in the projects_file
+echo "last_project=$project_number" > "$counters_file""
+echo "last_task=$(grep "^last_task=" "$counters_file" | cut -d'=' -f2)" >> "$counters_file"
+echo "Project added successfully!"
+echo "Project ID: $project_id"
+}
 
 
 
