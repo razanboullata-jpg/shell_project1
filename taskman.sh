@@ -1,9 +1,12 @@
 #!/bin/bash
+data_dir="./data"  # will create a variable called data_dir and stored in it the folder data 
+projects_file="$data_dir/projects.txt"  # will create a variable called projects_file and stores inside it the file prjects.txt so it make it shorter and easier when writing the code
+tasks-file="$data_dir/tasks.txt"
+counters_file="$data_dir/counters.txt"
+activity_file="$data_dir/activity.log"
+notification_file="$data_dir/notifications.log"
 
-
-
-
-TODAY="${TODAY:-$(date +%F)}" #$f gives the date format like this=myear-month-day
+TODAY="${TODAY:-$(date +%F)}" #$f gives the date format like this=year-month-day
 
 main_menu() {
 while true  #infinite loop
