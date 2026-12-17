@@ -540,7 +540,7 @@ else
 completed_date="-"  # if not the date will be - until the user completes the task
 fi
 
-temp_file=$(mktemp "$data_dir/.tmp.XXXXXX")  #created a temp file and it is inside the data folder because we want to update one task without deleting other tasks
+temp_file="$data_dir/temp.txt" > "$temp_file" #created a temp file and it is inside the data folder because we want to update one task without deleting other tasks
 #we will write all tasks into the temp file but change the info of only the task selected by the user 
 while IFS= read -r line  #will read all the lines in tasks_file
 do
@@ -563,4 +563,7 @@ echo "Task status changed successfully!!!!!!!!!!!"
 echo "New status: $new_status"
 echo ""
 }
+
+delete_task(){
+
 main_menu
