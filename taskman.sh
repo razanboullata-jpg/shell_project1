@@ -435,8 +435,8 @@ read -r -p "Enter new due date (YYYY-MM-DD): " new_due  # will ask the user for 
 
 if [ -n "$new_due" ] # will chech if the user entered a new due
 then
-if ! [[ "$new_due" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]  #this will check 
-|| [ "$(date -d "$new_due" +%F 2>/dev/null)" != "$new_due" ]
+if ! [[ "$new_due" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]  #this will check if the date entered by the user that the beginning numbers should be 4 numbers exactly(year) and then 2 numbers(month) an 2 numbers(day)
+|| [ "$(date -d "$new_due" +%F 2>/dev/null)" != "$new_due" ] # this will check if the date is a real date and if its a valid one
 then
 echo "Invalid date."
 return
@@ -448,7 +448,7 @@ read -r -p "Enter new category: " new_category  # ask for the new category
 
 if [ -n "$new_category" ]
 then
-if ! [[ "$new_category" =~ ^[A-Za-z]+$ ]]  # will chech if the new category contains only letters
+if ! [[ "$new_category" =~ ^[A-Za-z]+$ ]]  # will chech if the new category contains only letters (no numbers and no two words )
 then
 echo "Category must contain letters only."
 return
