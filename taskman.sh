@@ -470,7 +470,7 @@ temp_file=$(mktemp "$data_dir/.tmp.XXXXXX") #we create a temporary file inside t
 
 while IFS= read -r line # this will read the task_file line by line
 do
-current_id=$(echo "$line" | cut -d'|' -f1) #will extracts the first field which is the task ID from each line
+current_id=$(echo "$line" | cut -d'|' -f1) #will extract the first field which is the task ID from each line
 
 if [ "$current_id" = "$task_id" ]; then #then we will check if the current ID equals the ID that the user entered and wnats to update
 echo "$id|$project_id|$title|$priority|$status|$due_date|$category|$depends_on|$recurrence|$created_date|$completed_date" >> "$temp_file" #if it's the same one we write all the updated info into the temp file
