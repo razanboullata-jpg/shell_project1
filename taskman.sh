@@ -379,6 +379,102 @@ echo ""
 }
 
 update_task(){
+echo "========== UPDATE TASK =========="
 
+read -r -p "Enter task ID: " task_id   # ask for the task ID
+
+task_line=$(grep "^$task_id|" "$tasks_file")   # will check if the task exists
+
+if [ -z "$task_line" ]   # -z will check if the variable is empty
+then
+echo "Task not found."  # if empty the task will not be found
+return  #will go back to the main menu
+fi
+
+# will read the task information and 
+IFS='|' read -r id project_id title priority status due_date category depends_on recurrence created_date completed_date <<< "$task_line" # <<< will pass the contents int the task line
+
+if [ "$status" = "Completed" ]  # if the task completed it cannot be updated
+then
+echo "Completed tasks cannot be updated."
+return   
+fi
+
+echo "Current title: $title"      # this will display the current information to the user so user can change them
+echo "Current priority: $priority"
+echo "Current due date: $due_date"
+echo "Current category: $category"
+
+read -r -p "Enter new title (press (enetr) to keep current title): " new_title
+
+if [ -n "$new_title" ]  #will check if the user entered the new title
+then
+if [[ "$new_title" == *"|"* ]]  # we also check if the title contains | because the character separates the fields
+then
+echo "Title cannot contain |"
+return
+fi
+title="$new_title"   # will change the old title to the new one
+fi
+
+read -r -p "Enter new priority (High/Medium/Low): " new_priority  # will ask the useer for the new priority
+
+if [ -n "$new_priority" ] # will check if the variable contains something
+then
+case "${new_priority,,}" in  #(  ${...,,}  this will convert upper case letters into lower case letters)
+high) priority="High" ;;
+medium) priority="Medium" ;;
+low) priority="Low" ;;
+*) echo "Invalid priority."
+return  #will return to the main menu if invaled priority was entered
+;;
+esac
+fi
+
+read -r -p "Enter new due date (YYYY-MM-DD): " new_due  # will ask the user for the new due date
+
+if [ -n "$new_due" ] # will chech if the user entered a new due
+then
+if ! [[ "$new_due" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]  #this will check 
+|| [ "$(date -d "$new_due" +%F 2>/dev/null)" != "$new_due" ]
+then
+echo "Invalid date."
+return
+fi
+due_date="$new_due"  #if everything is right the new due will be placed in the old due place
+fi
+
+read -r -p "Enter new category: " new_category  # ask for the new category
+
+if [ -n "$new_category" ]
+then
+if ! [[ "$new_category" =~ ^[A-Za-z]+$ ]]  # will chech if the new category contains only letters
+then
+echo "Category must contain letters only."
+return
+fi
+category="$new_category"
+fi
+
+temp_file=$(mktemp "$data_dir/.tmp.XXXXXX") #we create a temporary file inside the data folder so we dont risk losing our original info if something goes wrong 
+
+while IFS= read -r line  # this will read the task_file line by line
+do
+current_id=$(echo "$line" | cut -d'|' -f1)  #will extracts the first field which is the task ID from each line
+
+if [ "$current_id" = "$task_id" ]; then  #then we will check if the current ID equals the ID that the user entered and wnats to update
+echo "$id|$project_id|$title|$priority|$status|$due_date|$category|$depends_on|$recurrence|$created_date|$completed_date" >> "$temp_file" #if it's the same one we write all the updated info into the temp file
+else
+echo "$line" >> "$temp_file" #if another ID task we will copy the original line into the temp file
+fi
+done < "$tasks_file"
+
+mv "$temp_file" "$tasks_file"  # Replace the old file with the temporary file
+
+# Record the update in the activity log
+echo "[$(date '+%F %T')] UPDATE $task_id - Task information updated" >> "$activity_file"
+
+echo "Task updated successfully!!!"
+}
 
 main_menu
