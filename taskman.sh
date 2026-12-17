@@ -78,7 +78,6 @@ esac
 done
 }
 
-
 manage_projects() { #created a function called manage_projects
 while true
 do
@@ -103,7 +102,6 @@ esac
 done
 }
 
-
 add_projects() {
 
 echo ""
@@ -125,7 +123,6 @@ status="Active"
 
 echo "$project_id|$proname|$owner|$created_date|$status" >> "$projects_file" #will print this at the end of projects_file because >> is used to add new text at the end of the file without deleting the old content
 
-
 last_task=$(grep "^last_task=" "$counters_file" | cut -d'=' -f2) # Save the old task number before replacing the counters file
 
 echo "last_project=$project_number" > "$counters_file" #to replace the old content in the file we use >
@@ -136,7 +133,6 @@ echo "Project added successfully!"
 echo "Project ID: $project_id"
 echo ""
 }
-
 
 list_projects() {
 
@@ -163,7 +159,6 @@ echo ""
 
 done < "$projects_file" #very very important (means it will read the input from file named projects_file)
 }
-
 
 archive_projects() {
 echo ""
@@ -215,7 +210,6 @@ fi
 rm -f "$temp_file" #to delete the temporary file stored in the variable temp_file
 echo ""
 }
-
 
 add_task(){
 echo ""
@@ -368,7 +362,6 @@ echo "$task_id|$project_id|$title|$priority|$status|$due_date|$category|$depends
 echo "last_project=$last_project" > "$counters_file" #we used >> so we can replace the old contents of the file
 echo "last_task=$last_task" >> "$counters_file" # we added a new line without deleting the old
 
-
 # Record activity
 echo "[$(date '+%F %T')] ADD_TASK $task_id - $title" >> "$activity_file" # this will store the date and time in detials in the activity.log file
 #will look something like this = [2026-12-1 20:22:12]
@@ -443,7 +436,7 @@ read -r -p "Enter new due date (YYYY-MM-DD): " new_due # will ask the user for t
 
 if [ -n "$new_due" ] # will chech if the user entered a new due
 then
-if ! [[ "$new_due" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || 
+if ! [[ "$new_due" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] ||
 [ "$(date -d "$new_due" +%F 2>/dev/null)" != "$new_due" ] # this will check if the date is a real date and if its a valid one
 then
 echo "Invalid date."
@@ -494,37 +487,37 @@ echo ""
 echo "========== CHANGE TASK STATUS =========="
 echo ""
 
-read -r -p "Enter task ID: " task_id  #ask user to enter the task ID
+read -r -p "Enter task ID: " task_id #ask user to enter the task ID
 echo ""
 
-task_line=$(grep "^$task_id|" "$tasks_file")  #will grep the line that matches with the task ID that the user entered from tasks_file
+task_line=$(grep "^$task_id|" "$tasks_file") #will grep the line that matches with the task ID that the user entered from tasks_file
 
-if [ -z "$task_line" ]  #will check if its empty or not
+if [ -z "$task_line" ] #will check if its empty or not
 then
 echo "Task not found."
 echo ""
 return
 fi
 
-IFS='|' read -r id project_id title priority status due_date category depends_on recurrence created_date completed_date <<< "$task_line"   #will be reading the info stored in task_line
+IFS='|' read -r id project_id title priority status due_date category depends_on recurrence created_date completed_date <<< "$task_line" #will be reading the info stored in task_line
 #internal field separator will tell bash what character to use as the separator which in our case is |
 echo "Current status: $status" #will tell the user the currect state of the task
 echo ""
 
-if [ "$status" = "Completed" ]  #if thre task is completed there is no need to change it's stat
+if [ "$status" = "Completed" ] #if thre task is completed there is no need to change it's stat
 then
 echo "This task is already completed."
 echo ""
-return   # will stop the function and go back to menu
+return # will stop the function and go back to menu
 fi
 
 while true
 do
-read -r -p "Enter new status (Pending/In Progress/Completed): " new_status  #reads new status from user
+read -r -p "Enter new status (Pending/In Progress/Completed): " new_status #reads new status from user
 
-case "${new_status,,}" in  #will enter status in a lowercase letters
-pending) new_status="Pending"   # new satus will be the same as the user entered
-break;;  #to stop the loop
+case "${new_status,,}" in #will enter status in a lowercase letters
+pending) new_status="Pending" # new satus will be the same as the user entered
+break;; #to stop the loop
 "in progress") new_status="In Progress"
 break;;
 completed) new_status="Completed"
@@ -533,30 +526,30 @@ break;;
 esac
 done
 
-if [ "$new_status" = "Completed" ]   # if new_status is completed it will saves today's date
+if [ "$new_status" = "Completed" ] # if new_status is completed it will saves today's date
 then
 completed_date="$TODAY"
 else
-completed_date="-"  # if not the date will be - until the user completes the task
+completed_date="-" # if not the date will be - until the user completes the task
 fi
 
 temp_file="$data_dir/temp.txt" > "$temp_file" #created a temp file and it is inside the data folder because we want to update one task without deleting other tasks
-#we will write all tasks into the temp file but change the info of only the task selected by the user 
-while IFS= read -r line  #will read all the lines in tasks_file
+#we will write all tasks into the temp file but change the info of only the task selected by the user
+while IFS= read -r line #will read all the lines in tasks_file
 do
 current_id=$(echo "$line" | cut -d'|' -f1) # will save the first field in the line which is the ID of the task
 
-if [ "$current_id" = "$task_id" ]  #if the current ID does match the ID entered by the user 
+if [ "$current_id" = "$task_id" ] #if the current ID does match the ID entered by the user
 then
-echo "$id|$project_id|$title|$priority|$new_status|$due_date|$category|$depends_on|$recurrence|$created_date|$completed_date" >> "$temp_file"  #we write everyhting the same but change the status and put the new status gthat was entered by the user in
+echo "$id|$project_id|$title|$priority|$new_status|$due_date|$category|$depends_on|$recurrence|$created_date|$completed_date" >> "$temp_file" #we write everyhting the same but change the status and put the new status gthat was entered by the user in
 else
-echo "$line" >> "$temp_file"  #else we will pass the line that holds the task info untouched into the temp file
+echo "$line" >> "$temp_file" #else we will pass the line that holds the task info untouched into the temp file
 fi
 done < "$tasks_file"
 
-mv "$temp_file" "$tasks_file"  #this will replace the original file with the updated temp file
+mv "$temp_file" "$tasks_file" #this will replace the original file with the updated temp file
 #now task.txt contains the new status
-echo "[$(date '+%F %T')] (CHANGE_STATUS) $task_id - $new_status" >> "$activity_file"  #will print the new activity into the activity file with the date and the ID task with the new status
+echo "[$(date '+%F %T')] (CHANGE_STATUS) $task_id - $new_status" >> "$activity_file" #will print the new activity into the activity file with the date and the ID task with the new status
 
 echo ""
 echo "Task status changed successfully!!!!!!!!!!!"
@@ -569,37 +562,36 @@ echo "========== DELETE TASK =========="
 
 read -p "Enter task ID: " task_id
 
-if ! [[ "$task_id" =~ ^T[0-9]{3}$ ]]  #if taskID doesn't start with a T and end with a number of a 3 digits if will enter the if statment and print invalid id 
+if ! [[ "$task_id" =~ ^T[0-9]{3}$ ]] #if taskID doesn't start with a T and end with a number of a 3 digits if will enter the if statment and print invalid id
 then
 echo "Invalid task ID."
 return
 fi
 
-if ! grep -q "^$task_id|" "$tasks_file"  # will check if the task exists  (-q to search without displaying matching lines)
+if ! grep -q "^$task_id|" "$tasks_file" # will check if the task exists (-q to search without displaying matching lines)
 then
 echo "Task not found"
 return
 fi
 
-task_line=$(grep "^$task_id|" "$tasks_file")  # to get the task line
-task_title=$(echo "$task_line" | cut -d'|' -f3)  # to get the task title
+task_line=$(grep "^$task_id|" "$tasks_file") # to get the task line
+task_title=$(echo "$task_line" | cut -d'|' -f3) # to get the task title
 
-echo "Task: $task_title" 
+echo "Task: $task_title"
 
 #now we have to check if the task we want to delete has another task that depends on it if so we cant delete it
-dependent_tasks=""  #creates an empty variable
+dependent_task="" #creates an empty variable
 while IFS='|' read -r id project title priority status due category depends recurrence created completed
 do
 if [ "$id" != "$task_id" ] #will check if the task we are currently reading is not the task we want to delete because we want to check whether other tasks depend on the task thhat the user selected
 then
 case ",$depends," in
-*",$task_id,"
-*) dependent_task="$id" ;;
+*,"$task_id,"*) dependent_task="$id" ;;
 esac
 fi
 done < "$tasks_file"
 
-if [ -n "$dependent_task" ]  #-n checks whether a string is not empty
+if [ -n "$dependent_task" ] #-n checks whether a string is not empty
 then
 echo "Cannot delete this task. Another task depends on it."
 return
@@ -617,13 +609,13 @@ fi
 temp_file="$data_dir/tasks.tmp" #creates a path for a temporary file
 > "$temp_file" #we need a temporary file because we want to remove one task without deleting the other tasks
 
-while IFS= read -r line  #will reads the tasks file line by line
+while IFS= read -r line #will reads the tasks file line by line
 do
-if [[ "$line" != "$task_id|"* ]]  #checks whether the current line does not start with the task ID followed by |
+if [[ "$line" != "$task_id|"* ]] #checks whether the current line does not start with the task ID followed by |
 then
-echo "$line" >> "$temp_file"  # >> will appends the line to the temporary file
+echo "$line" >> "$temp_file" # >> will appends the line to the temporary file
 fi
-done < "$tasks_file"   
+done < "$tasks_file"
 
 mv "$temp_file" "$tasks_file" #it will moves the temporary file to the original tasks file location
 
