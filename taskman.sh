@@ -443,7 +443,7 @@ read -r -p "Enter new due date (YYYY-MM-DD): " new_due # will ask the user for t
 
 if [ -n "$new_due" ] # will chech if the user entered a new due
 then
-if ! [[ "$new_due" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] ||
+if ! [[ "$new_due" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || 
 [ "$(date -d "$new_due" +%F 2>/dev/null)" != "$new_due" ] # this will check if the date is a real date and if its a valid one
 then
 echo "Invalid date."
@@ -457,7 +457,7 @@ read -r -p "Enter new category: " new_category # ask for the new category
 
 if [ -n "$new_category" ]
 then
-if ! [[ "$new_category" =~ ^[A-Za-z]+$ ]] # will chech if the new category contains only letters (no numbers and no two words )
+if ! [[ "$new_category" =~ ^[A-Za-z]+$ ]] # will check if the new category contains only letters (no numbers and no two words )
 then
 echo "Category must contain letters only."
 echo ""
@@ -479,7 +479,7 @@ echo "$line" >> "$temp_file" #if another ID task we will copy the original line 
 fi
 done < "$tasks_file"
 
-mv "$temp_file" "$tasks_file" # Replace the old file with the temporary file
+mv "$temp_file" "$tasks_file" # replace the old file with the temporary file
 
 # record the update in the activity log
 echo "[$(date '+%F %T')] UPDATE $task_id - Task information updated" >> "$activity_file"
