@@ -482,11 +482,85 @@ done < "$tasks_file"
 mv "$temp_file" "$tasks_file" # replace the old file with the temporary file
 
 # record the update in the activity log
-echo "[$(date '+%F %T')] UPDATE $task_id - Task information updated" >> "$activity_file"
+echo "[$(date '+%F %T')] (UPDATE) $task_id - Task information updated" >> "$activity_file"
 
 echo ""
 echo "Task updated successfully!!!"
 echo ""
 }
 
+change_task_status(){
+echo ""
+echo "========== CHANGE TASK STATUS =========="
+echo ""
+
+read -r -p "Enter task ID: " task_id  #ask user to enter the task ID
+echo ""
+
+task_line=$(grep "^$task_id|" "$tasks_file")  #will grep the line that matches with the task ID that the user entered from tasks_file
+
+if [ -z "$task_line" ]  #will check if its empty or not
+then
+echo "Task not found."
+echo ""
+return
+fi
+
+IFS='|' read -r id project_id title priority status due_date category depends_on recurrence created_date completed_date <<< "$task_line"   #will be reading the info stored in task_line
+#internal field separator will tell bash what character to use as the separator which in our case is |
+echo "Current status: $status" #will tell the user the currect state of the task
+echo ""
+
+if [ "$status" = "Completed" ]  #if thre task is completed there is no need to change it's stat
+then
+echo "This task is already completed."
+echo ""
+return   # will stop the function and go back to menu
+fi
+
+while true
+do
+read -r -p "Enter new status (Pending/In Progress/Completed): " new_status  #reads new status from user
+
+case "${new_status,,}" in  #will enter status in a lowercase letters
+pending) new_status="Pending"   # new satus will be the same as the user entered
+break;;  #to stop the loop
+"in progress") new_status="In Progress"
+break;;
+completed) new_status="Completed"
+break;;
+*) echo "Invalid status. Try again.";;
+esac
+done
+
+if [ "$new_status" = "Completed" ]   # if new_status is completed it will saves today's date
+then
+completed_date="$TODAY"
+else
+completed_date="-"  # if not the date will be - until the user completes the task
+fi
+
+temp_file=$(mktemp "$data_dir/.tmp.XXXXXX")  #created a temp file and it is inside the data folder because we want to update one task without deleting other tasks
+#we will write all tasks into the temp file but change the info of only the task selected by the user 
+while IFS= read -r line  #will read all the lines in tasks_file
+do
+current_id=$(echo "$line" | cut -d'|' -f1) # will save the first field in the line which is the ID of the task
+
+if [ "$current_id" = "$task_id" ]  #if the current ID does match the ID entered by the user 
+then
+echo "$id|$project_id|$title|$priority|$new_status|$due_date|$category|$depends_on|$recurrence|$created_date|$completed_date" >> "$temp_file"  #we write everyhting the same but change the status and put the new status gthat was entered by the user in
+else
+echo "$line" >> "$temp_file"  #else we will pass the line that holds the task info untouched into the temp file
+fi
+done < "$tasks_file"
+
+mv "$temp_file" "$tasks_file"  #this will replace the original file with the updated temp file
+#now task.txt contains the new status
+echo "[$(date '+%F %T')] (CHANGE_STATUS) $task_id - $new_status" >> "$activity_file"  #will print the new activity into the activity file with the date and the ID task with the new status
+
+echo ""
+echo "Task status changed successfully!!!!!!!!!!!"
+echo "New status: $new_status"
+echo ""
+}
 main_menu
