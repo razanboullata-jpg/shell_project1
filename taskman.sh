@@ -843,6 +843,98 @@ search_tasks()
     echo ""
 }
 #=====================================================================================================================================================================
+# Display non-completed tasks grouped into Overdue, Due Today, and Due in the Next 7 Days
+deadline_view() 
+{
+    echo ""
+    echo "========== DEADLINE VIEW =========="
+    echo ""
+    if [ ! -s "$tasks_file" ]
+    then
+        echo "No tasks found."
+        echo ""
+        return
+    fi
+    today_epoch=$(date -d "$TODAY" +%s)
+    overdue_file=$(mktemp "$data_dir/.tmp.XXXXXX")
+    today_file=$(mktemp "$data_dir/.tmp.XXXXXX")
+    week_file=$(mktemp "$data_dir/.tmp.XXXXXX")
+    while IFS='|' read -r id project_id title priority status due_date category depends_on recurrence created_date completed_date
+    do
+        if [ "$status" = "Completed" ]
+        then
+            continue
+        fi
+        due_epoch=$(date -d "$due_date" +%s)
+        diff_days=$(( (due_epoch - today_epoch) / 86400 ))
+        # Check if task is blocked
+        display_title="$title"
+        if [ "$depends_on" != "-" ] && [ -n "$depends_on" ]
+        then
+            for dep in $(echo "$depends_on" | tr ',' ' ')
+            do
+                dep_status=$(grep "^$dep|" "$tasks_file" | cut -d'|' -f5)
+                if [ "$dep_status" != "Completed" ]
+                then
+                    display_title="$title [BLOCKED]"
+                    break
+                fi
+            done
+        fi
+        if [ "$diff_days" -lt 0 ]
+        then
+            days_overdue=$((0 - diff_days))
+            echo "$due_date|$id|$project_id|$priority|$status|$category|$display_title|$days_overdue" >> "$overdue_file"
+        elif [ "$diff_days" -eq 0 ]
+        then
+            echo "$due_date|$id|$project_id|$priority|$status|$category|$display_title|0" >> "$today_file"
+        elif [ "$diff_days" -le 7 ]
+        then
+            echo "$due_date|$id|$project_id|$priority|$status|$category|$display_title|$diff_days" >> "$week_file"
+        fi
+    done < "$tasks_file"
+    echo "--- Overdue ---"
+    if [ -s "$overdue_file" ]
+    then
+        printf "%-6s %-6s %-8s %-12s %-11s %-10s %-10s %s\n" "ID" "PROJ" "PRIO" "STATUS" "DUE DATE" "CATEGORY" "OVERDUE" "TITLE"
+        echo "--------------------------------------------------------------------------------------------"
+        sort "$overdue_file" | while IFS='|' read -r due_date id project_id priority status category display_title days_overdue
+        do
+            printf "%-6s %-6s %-8s %-12s %-11s %-10s %-10s %s\n" "$id" "$project_id" "$priority" "$status" "$due_date" "$category" "${days_overdue}d" "$display_title"
+        done
+    else
+        echo "None."
+    fi
+    echo ""
+    echo "--- Due Today ---"
+    if [ -s "$today_file" ]
+    then
+        printf "%-6s %-6s %-8s %-12s %-11s %-10s %s\n" "ID" "PROJ" "PRIO" "STATUS" "DUE DATE" "CATEGORY" "TITLE"
+        echo "--------------------------------------------------------------------------------"
+        sort "$today_file" | while IFS='|' read -r due_date id project_id priority status category display_title days_left
+        do
+            printf "%-6s %-6s %-8s %-12s %-11s %-10s %s\n" "$id" "$project_id" "$priority" "$status" "$due_date" "$category" "$display_title"
+        done
+    else
+        echo "None."
+    fi
+    echo ""
+    echo "--- Due in the Next 7 Days ---"
+    if [ -s "$week_file" ]
+    then
+        printf "%-6s %-6s %-8s %-12s %-11s %-10s %-10s %s\n" "ID" "PROJ" "PRIO" "STATUS" "DUE DATE" "CATEGORY" "DAYS LEFT" "TITLE"
+        echo "--------------------------------------------------------------------------------------------"
+        sort "$week_file" | while IFS='|' read -r due_date id project_id priority status category display_title days_left
+        do
+            printf "%-6s %-6s %-8s %-12s %-11s %-10s %-10s %s\n" "$id" "$project_id" "$priority" "$status" "$due_date" "$category" "${days_left}d" "$display_title"
+        done
+    else
+        echo "None."
+    fi
+    rm -f "$overdue_file" "$today_file" "$week_file"
+    echo ""
+}
+#=====================================================================================================================================================================
 
 #=====================================================================================================================================================================
 main_menu
