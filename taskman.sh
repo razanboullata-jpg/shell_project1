@@ -494,6 +494,28 @@ echo ""
 echo "========== CHANGE TASK STATUS =========="
 echo ""
 
+# Check if there are any projects
+if [ ! -s "$projects_file" ]
+then
+echo "There are no projects available."
+echo "Please add a project first."
+echo "You cannot change task status without a project."
+echo "Returning to the main menu..."
+echo ""
+return
+fi
+
+# Check if there are any tasks
+if [ ! -s "$tasks_file" ]
+then
+echo "There are no tasks available."
+echo "Please add a task first."
+echo "You cannot change task status because no tasks exist."
+echo "Returning to the main menu..."
+echo ""
+return
+fi
+
 read -r -p "Enter task ID: " task_id #ask user to enter the task ID
 echo ""
 
@@ -518,6 +540,7 @@ echo ""
 return # will stop the function and go back to menu
 fi
 
+# Check if the task is already in the correct status
 while true
 do
 read -r -p "Enter new status (Pending/In Progress/Completed): " new_status #reads new status from user
@@ -525,13 +548,74 @@ read -r -p "Enter new status (Pending/In Progress/Completed): " new_status #read
 case "${new_status,,}" in #will enter status in a lowercase letters
 pending) new_status="Pending" # new satus will be the same as the user entered
 break;; #to stop the loop
-"in progress") new_status="In Progress"
+"in progress") new_status="In-Progress"
 break;;
 completed) new_status="Completed"
 break;;
 *) echo "Invalid status. Try again.";;
 esac
 done
+
+# Check if the status moves forward only
+if [ "$status" = "Pending" ] && [ "$new_status" = "Completed" ]
+then
+echo "A task must be In-Progress before it can be Completed."
+echo "Please change the status to In-Progress first."
+echo ""
+return
+fi
+
+if [ "$status" = "In-Progress" ] && [ "$new_status" = "Pending" ]
+then
+echo "Task status cannot move backwards."
+echo ""
+return
+fi
+
+if [ "$status" = "$new_status" ]
+then
+echo "The task already has this status."
+echo ""
+return
+fi
+
+# Check dependencies before completing the task
+if [ "$new_status" = "Completed" ] && [ "$depends_on" != "-" ]
+then
+
+blocked=0
+
+for dep in $(echo "$depends_on" | tr ',' ' ')
+do
+
+dep_line=$(grep "^$dep|" "$tasks_file")
+
+if [ -z "$dep_line" ]
+then
+echo "Dependency $dep was not found."
+blocked=1
+continue
+fi
+
+IFS='|' read -r dep_id dep_project dep_title dep_priority dep_status dep_due dep_category dep_depends dep_recurrence dep_created dep_completed <<< "$dep_line"
+
+if [ "$dep_status" != "Completed" ]
+then
+echo "Task $dep is blocking this task. Current status: $dep_status"
+blocked=1
+fi
+
+done
+
+if [ "$blocked" -eq 1 ]
+then
+echo ""
+echo "Cannot complete this task because some dependencies are not completed."
+echo ""
+return
+fi
+
+fi
 
 if [ "$new_status" = "Completed" ] # if new_status is completed it will saves today's date
 then
@@ -540,8 +624,54 @@ else
 completed_date="-" # if not the date will be - until the user completes the task
 fi
 
-temp_file="$data_dir/temp.txt" > "$temp_file" #created a temp file and it is inside the data folder because we want to update one task without deleting other tasks
+# recurrence means the task will repeat after a certain period of time
+# calculate the next due date if the task is recurring
+if [ "$new_status" = "Completed" ] && [ "$recurrence" != "none" ]
+then
+
+case "$recurrence" in
+
+daily)
+next_due_date=$(date -d "$due_date +1 day" +%F)
+;;
+
+weekly)
+next_due_date=$(date -d "$due_date +7 days" +%F)
+;;
+
+monthly)
+
+# Find the first day of the next month
+first_next_month=$(date -d "$(date -d "$due_date" +%Y-%m-01) +1 month" +%F)
+
+# Find the last day of the next month
+last_day=$(date -d "$first_next_month +1 month -1 day" +%d)
+
+# Get the original day of the month
+due_day=$(date -d "$due_date" +%d)
+
+# Keep the same day if possible, otherwise use the last day
+due_day_num=$((10#$due_day))
+last_day_num=$((10#$last_day))
+
+if [ "$due_day_num" -gt "$last_day_num" ]
+then
+next_due_date="${first_next_month%??}$last_day"
+else
+next_due_date=$(date -d "$first_next_month +$((due_day_num - 1)) days" +%F)
+fi
+;;
+
+esac
+
+fi
+
+#temp_file="$data_dir/temp.txt" > "$temp_file" #created a temp file and it is inside the data folder because we want to update one task without deleting other tasks
 #we will write all tasks into the temp file but change the info of only the task selected by the user
+
+temp_file="$data_dir/temp.txt"
+: > "$temp_file"
+
 while IFS= read -r line #will read all the lines in tasks_file
 do
 current_id=$(echo "$line" | cut -d'|' -f1) # will save the first field in the line which is the ID of the task
@@ -554,15 +684,89 @@ echo "$line" >> "$temp_file" #else we will pass the line that holds the task inf
 fi
 done < "$tasks_file"
 
+# Create a new task if the completed task is recurring
+if [ "$new_status" = "Completed" ] && [ "$recurrence" != "none" ]
+then
+
+# ID for the new recurring task
+last_task=$(grep -i "^last_task=" "$counters_file" | cut -d'=' -f2)
+
+last_task=${last_task:-0}
+
+last_task=$((last_task + 1))
+
+new_task_id=$(printf "T%03d" "$last_task")
+
+new_task_status="Pending"
+new_created_date="$TODAY"
+new_completed_date="-"
+new_depends="-"
+
+# Add the new recurring task to the temporary file
+echo "$new_task_id|$project_id|$title|$priority|$new_task_status|$next_due_date|$category|$new_depends|$recurrence|$new_created_date|$new_completed_date" >> "$temp_file"
+
+fi
+
 mv "$temp_file" "$tasks_file" #this will replace the original file with the updated temp file
 #now task.txt contains the new status
-echo "[$(date '+%F %T')] (CHANGE_STATUS) $task_id - $new_status" >> "$activity_file" #will print the new activity into the activity file with the date and the ID task with the new status
+
+# Update counters if a recurring task was created
+if [ "$new_status" = "Completed" ] && [ "$recurrence" != "none" ]
+then
+
+counter_temp="$data_dir/counters_temp.txt"
+: > "$counter_temp"
+
+task_counter_found=0
+
+while IFS= read -r counter_line
+do
+case "$counter_line" in
+last_task=*|LAST_TASK=*)
+echo "last_task=$last_task" >> "$counter_temp"
+task_counter_found=1
+;;
+*)
+echo "$counter_line" >> "$counter_temp"
+;;
+esac
+done < "$counters_file"
+
+if [ "$task_counter_found" -eq 0 ]
+then
+echo "last_task=$last_task" >> "$counter_temp"
+fi
+
+mv "$counter_temp" "$counters_file"
+
+fi
+
+# Record activity
+log_time=$(date '+%F %T')
+
+echo "[$log_time] STATUS $task_id - $status -> $new_status" >> "$activity_file"
+
+# Record the creation of the new recurring task
+if [ "$new_status" = "Completed" ] && [ "$recurrence" != "none" ]
+then
+echo "[$log_time] RECUR $new_task_id - created from $task_id, due $next_due_date" >> "$activity_file"
+fi
 
 echo ""
 echo "Task status changed successfully!!!!!!!!!!!"
 echo "New status: $new_status"
+
+if [ "$new_status" = "Completed" ] && [ "$recurrence" != "none" ]
+then
+echo ""
+echo "A new recurring task was created successfully!"
+echo "New Task ID: $new_task_id"
+echo "Next Due Date: $next_due_date"
+fi
+
 echo ""
 }
+
 #=====================================================================================================================================================================
 delete_task(){
 echo "========== DELETE TASK =========="
