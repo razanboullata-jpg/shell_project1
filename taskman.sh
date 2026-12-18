@@ -1058,6 +1058,93 @@ project_progress_report()
     echo ""
 }
 #=====================================================================================================================================================================
+# Display summary statistics: totals by status, priority, category, completion %, last 7 days, and on-time vs late
+calculate_statistics() {
+    echo ""
+    echo "========== STATISTICS SUMMARY ($TODAY) =========="
+    echo ""
+    if [ ! -s "$tasks_file" ]
+    then
+        echo "No tasks found."
+        echo ""
+        return
+    fi
+    total_tasks=0
+    pending_count=0
+    in_progress_count=0
+    completed_count=0
+    high_count=0
+    medium_count=0
+    low_count=0
+    completed_last_7=0
+    on_time_count=0
+    late_count=0
+    today_epoch=$(date -d "$TODAY" +%s)
+    week_ago_epoch=$((today_epoch - 6 * 86400))
+    categories_file=$(mktemp "$data_dir/.tmp.XXXXXX")
+    while IFS='|' read -r id project_id title priority status due_date category depends_on recurrence created_date completed_date
+    do
+        total_tasks=$((total_tasks + 1))
+        case "$status" in
+            Pending) pending_count=$((pending_count + 1)) ;;
+            In-Progress) in_progress_count=$((in_progress_count + 1)) ;;
+            Completed) completed_count=$((completed_count + 1)) ;;
+        esac
+        case "$priority" in
+            High) high_count=$((high_count + 1)) ;;
+            Medium) medium_count=$((medium_count + 1)) ;;
+            Low) low_count=$((low_count + 1)) ;;
+        esac
+        echo "$category" >> "$categories_file"
+        if [ "$status" = "Completed" ] && [ -n "$completed_date" ] && [ "$completed_date" != "-" ]
+        then
+            comp_epoch=$(date -d "$completed_date" +%s)
+            due_epoch=$(date -d "$due_date" +%s)
+            if [ "$comp_epoch" -ge "$week_ago_epoch" ] && [ "$comp_epoch" -le "$today_epoch" ]
+            then
+                completed_last_7=$((completed_last_7 + 1))
+            fi
+            if [ "$comp_epoch" -le "$due_epoch" ]
+            then
+                on_time_count=$((on_time_count + 1))
+            else
+                late_count=$((late_count + 1))
+            fi
+        fi
+    done < "$tasks_file"
+    if [ "$total_tasks" -gt 0 ]
+    then
+        overall_percent=$(( (completed_count * 100) / total_tasks ))
+    else
+        overall_percent=0
+    fi
+    echo "Total tasks: $total_tasks"
+    echo "Overall completion: ${overall_percent}% ($completed_count/$total_tasks)"
+    echo ""
+    echo "--- By Status ---"
+    printf "%-15s %d\n" "Pending:" "$pending_count"
+    printf "%-15s %d\n" "In-Progress:" "$in_progress_count"
+    printf "%-15s %d\n" "Completed:" "$completed_count"
+    echo ""
+    echo "--- By Priority ---"
+    printf "%-15s %d\n" "High:" "$high_count"
+    printf "%-15s %d\n" "Medium:" "$medium_count"
+    printf "%-15s %d\n" "Low:" "$low_count"
+    echo ""
+    echo "--- By Category ---"
+    sort "$categories_file" | uniq -c | while read -r cat_count cat_name
+    do
+        printf "%-15s %d\n" "${cat_name}:" "$cat_count"
+    done
+    echo ""
+    echo "--- Completion Performance ---"
+    printf "%-28s %d\n" "Completed in last 7 days:" "$completed_last_7"
+    printf "%-28s %d\n" "Completed on time:" "$on_time_count"
+    printf "%-28s %d\n" "Completed late:" "$late_count"
+    echo ""
+    rm -f "$categories_file"
+}
+#=====================================================================================================================================================================
 
 #=====================================================================================================================================================================
 main_menu
