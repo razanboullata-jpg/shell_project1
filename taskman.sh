@@ -936,7 +936,8 @@ deadline_view()
 }
 #=====================================================================================================================================================================
 # Display every blocked task along with the dependencies blocking it and their current status
-show_blocked_tasks() {
+show_blocked_tasks() 
+{
     echo ""
     echo "========== BLOCKED TASKS REPORT =========="
     echo ""
@@ -992,6 +993,68 @@ show_blocked_tasks() {
     else
         echo "Total blocked tasks: $blocked_count"
     fi
+    echo ""
+}
+#=====================================================================================================================================================================
+# Display task counts, completion percentage, 10-char progress bar, and overdue count per project
+project_progress_report() 
+{
+    echo ""
+    echo "============= Project Progress Report ($TODAY) ============="
+    echo ""
+    if [ ! -s "$projects_file" ]
+    then
+        echo "No projects found."
+        echo ""
+        return
+    fi
+    today_epoch=$(date -d "$TODAY" +%s)
+    while IFS='|' read -r project_id project_name project_owner project_created project_status
+    do
+        total_tasks=0
+        pending_count=0
+        in_progress_count=0
+        completed_count=0
+        overdue_count=0
+        while IFS='|' read -r id task_project_id title priority status due_date category depends_on recurrence created_date completed_date
+        do
+            if [ "$task_project_id" = "$project_id" ]
+            then
+                total_tasks=$((total_tasks + 1))
+                case "$status" in
+                    Pending) pending_count=$((pending_count + 1)) ;;
+                    In-Progress) in_progress_count=$((in_progress_count + 1)) ;;
+                    Completed) completed_count=$((completed_count + 1)) ;;
+                esac
+                if [ "$status" != "Completed" ] && [ -n "$due_date" ]
+                then
+                    due_epoch=$(date -d "$due_date" +%s)
+                    if [ "$due_epoch" -lt "$today_epoch" ]
+                    then
+                        overdue_count=$((overdue_count + 1))
+                    fi
+                fi
+            fi
+        done < "$tasks_file"
+        if [ "$total_tasks" -gt 0 ]
+        then
+            percent=$(( (completed_count * 100) / total_tasks ))
+        else
+            percent=0
+        fi
+        filled=$((percent / 10))
+        bar=""
+        for i in 1 2 3 4 5 6 7 8 9 10
+        do
+            if [ "$i" -le "$filled" ]
+            then
+                bar="${bar}#"
+            else
+                bar="${bar} "
+            fi
+        done
+        printf "%-5s %-22s [%s] %3d%% %d/%d done (Pending %d, In-Progress %d) Overdue: %d\n" "$project_id" "$project_name" "$bar" "$percent" "$completed_count" "$total_tasks" "$pending_count" "$in_progress_count" "$overdue_count"
+    done < "$projects_file"
     echo ""
 }
 #=====================================================================================================================================================================
