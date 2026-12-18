@@ -216,6 +216,15 @@ echo ""
 echo "========== ADD TASK =========="
 echo ""
 
+# Check if there are any projects
+if [ ! -s "$projects_file" ] # -s checks whether the file contains data
+then
+echo "There are no projects available."
+echo "Please add a project first, then come back to add a task."
+echo "Returning to the main menu..."
+return
+fi
+
 # Choose an active project
 while true
 do
@@ -274,13 +283,13 @@ while true
 do
 read -r -p "Enter due date (YYYY-MM-DD): " due_date
 
-if date -d "$due_date" >/dev/null 2>&1 && #to check whether the date is valid (date -d it asks linus to understand the date that was entered
-[ "$(date -d "$due_date" +%F)" = "$due_date" ] && # we check the data format if correct (should be written like 2020-12-22 for example)
-[[ "$due_date" > "$TODAY" || "$due_date" = "$TODAY" ]] # id the date entered is equal to today's date or greater than today's date the date is valid
+if date -d "$due_date" >/dev/null 2>&1 &&
+[ "$(date -d "$due_date" +%F)" = "$due_date" ] &&
+[[ "$due_date" > "$TODAY" || "$due_date" = "$TODAY" ]]
 then
-break # if all that is correct the date is right and it will break out of the loop
+break
 else
-echo "Invalid date or date is in the past." #other than that the date is invalid and the user needs to reeneter the date
+echo "Invalid date or date is in the past."
 fi
 done
 
@@ -289,11 +298,11 @@ while true
 do
 read -r -p "Enter category (one word): " category
 
-if [[ "$category" =~ ^[a-zA-Z]+$ ]] #it will check if it begins with a letter (upper case or lower) it is suppose to be a one word and doesn't contain any numbers
+if [[ "$category" =~ ^[a-zA-Z]+$ ]]
 then
-break # get out of the loop the category is right
+break
 else
-echo "Category must contain letters only." # reenter category
+echo "Category must contain letters only."
 fi
 done
 
@@ -302,14 +311,13 @@ while true
 do
 read -r -p "Enter dependencies (task IDs separated by commas, or -): " depends
 
-valid=1 #dependencies are currently considered valid
+valid=1
 
-if [ "$depends" != "-" ] # if the task has no dependencies
+if [ "$depends" != "-" ]
 then
-for dep in $(echo "$depends" | tr ',' ' ') # will separate the IDs
+for dep in $(echo "$depends" | tr ',' ' ')
 do
-if ! grep -q "^$dep|" "$tasks_file" #will check if the task exists (grep -q will search for the ID in tasks_file)
-#^ means the beginning of the line / $dep is the task ID / | is the separator after the task ID / and then the file from where to search in
+if ! grep -q "^$dep|" "$tasks_file"
 then
 valid=0
 break
@@ -344,27 +352,26 @@ esac
 done
 
 # ID for the task
-last_task=$(grep "^last_task=" "$counters_file" | cut -d'=' -f2) # will grep the last task that is stored in counters_file
-last_project=$(grep "^last_project=" "$counters_file" | cut -d'=' -f2) #will grep the last prject
+last_task=$(grep "^last_task=" "$counters_file" | cut -d'=' -f2)
+last_project=$(grep "^last_project=" "$counters_file" | cut -d'=' -f2)
 
-last_task=$((last_task + 1)) # add one to the task because we just added another one
-task_id=$(printf "T%03d" "$last_task") # task id will be in a unique format for example (T003)
+last_task=$((last_task + 1))
+task_id=$(printf "T%03d" "$last_task")
 
-created_date="$TODAY" # will save today's date as the creation date
-status="Pending" # pending because we just created a new task so we haven't started working on it yet
-completed_date="-" #because the task hasn't been completed
+created_date="$TODAY"
+status="Pending"
+completed_date="-"
 
 #now we will save the task in the tasks.txt file
 echo "$task_id|$project_id|$title|$priority|$status|$due_date|$category|$depends|$recurrence|$created_date|$completed_date" >> "$tasks_file"
-# we wrote >> because we wnat to add a new task without deleting the previous one
 
 # update counters
-echo "last_project=$last_project" > "$counters_file" #we used >> so we can replace the old contents of the file
-echo "last_task=$last_task" >> "$counters_file" # we added a new line without deleting the old
+echo "last_project=$last_project" > "$counters_file"
+echo "last_task=$last_task" >> "$counters_file"
 
 # Record activity
-echo "[$(date '+%F %T')] ADD_TASK $task_id - $title" >> "$activity_file" # this will store the date and time in detials in the activity.log file
-#will look something like this = [2026-12-1 20:22:12]
+echo "[$(date '+%F %T')] ADD_TASK $task_id - $title" >> "$activity_file"
+
 echo ""
 echo "Task added successfully!!!!"
 echo "Task ID: $task_id"
