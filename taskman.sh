@@ -1334,6 +1334,94 @@ echo "Notifications checked successfully."
 
 }
 #=====================================================================================================================================================================
+# Print command-line usage instructions
+show_usage()
+{
+    echo "Usage: $0 [-h] [-f FILE] [-t YYYY-MM-DD] [-l] [-R] [-n]"
+    echo "  -h        Show this help message and exit"
+    echo "  -f FILE   Use FILE as the tasks file (default: ./data/tasks.txt)"
+    echo "  -t DATE   Set reference date TODAY (YYYY-MM-DD)"
+    echo "  -l        List tasks and exit"
+    echo "  -R        Show project progress report and exit"
+    echo "  -n        Run notification mode and exit"
+}
+#=====================================================================================================================================================================
+# Parse CLI flags (-h, -f, -t, -l, -R, -n) with getopts
+parse_args()
+{
+    run_list=0
+    run_report=0
+    run_notify=0
+    while getopts ":hf:t:lRn" opt
+    do
+        case "$opt" in
+            h)
+                show_usage
+                exit 0
+                ;;
+            f)
+                if [ -z "$OPTARG" ]
+                then
+                    echo "Error: -f requires a file path." >&2
+                    exit 2
+                fi
+                tasks_file="$OPTARG"
+                ;;
+            t)
+                if ! echo "$OPTARG" | grep '^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$' > /dev/null ||
+                   [ "$(date -d "$OPTARG" +%F 2>/dev/null)" != "$OPTARG" ]
+                then
+                    echo "Error: -t requires a valid date (YYYY-MM-DD)." >&2
+                    exit 2
+                fi
+                TODAY="$OPTARG"
+                ;;
+            l)
+                run_list=1
+                ;;
+            R)
+                run_report=1
+                ;;
+            n)
+                run_notify=1
+                ;;
+            \?)
+                echo "Error: invalid option -$OPTARG" >&2
+                show_usage >&2
+                exit 1
+                ;;
+            :)
+                echo "Error: option -$OPTARG requires an argument." >&2
+                exit 1
+                ;;
+        esac
+    done
+    shift $((OPTIND - 1))
+    if [ "$#" -gt 0 ]
+    then
+        echo "Error: unexpected argument: $1" >&2
+        exit 2
+    fi
+    if [ "$run_list" -eq 1 ]
+    then
+        list_tasks
+        exit 0
+    fi
+    if [ "$run_report" -eq 1 ]
+    then
+        project_progress_report
+        exit 0
+    fi
+}
+#=====================================================================================================================================================================
+parse_args "$@"
+
+if [ "$run_notify" -eq 1 ]
+then
+    check_notifications
+    exit 0
+fi
+#=====================================================================================================================================================================
 
 #=====================================================================================================================================================================
 main_menu
