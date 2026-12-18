@@ -1295,4 +1295,44 @@ activity_history()
 #=====================================================================================================================================================================
 
 #=====================================================================================================================================================================
+check_notifications() {
+
+# Get today's date
+today=$(date +%F)
+
+# Get the date after two days
+two_days=$(date -d "+2 days" +%F)
+
+# Read tasks from the tasks file
+while IFS='|' read -r task_id project_id title priority status due_date category dependencies recurrence created completed
+do
+
+# Skip completed tasks
+if [ "$status" = "Completed" ]; then
+continue
+fi
+
+# Skip tasks without a due date
+if [ -z "$due_date" ]; then
+continue
+fi
+
+# Check if the task is overdue
+if [[ "$due_date" < "$today" ]]; then
+
+echo "$(date '+%F %T') | OVERDUE | Task $task_id: $title" >> "$notification_file"
+
+# Check if the task is due within two days
+elif [[ "$due_date" == "$today" || "$due_date" > "$today" ]] &&
+[[ "$due_date" == "$two_days" || "$due_date" < "$two_days" ]]; then
+
+echo "$(date '+%F %T') | DUE SOON | Task $task_id: $title" >> "$notification_file"
+
+fi
+
+done < "$tasks_file"
+
+echo "Notifications checked successfully."
+
+}
 main_menu
