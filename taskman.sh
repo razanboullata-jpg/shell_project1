@@ -568,7 +568,7 @@ echo "Invalid task ID."
 return
 fi
 
-if ! grep -q "^$task_id|" "$tasks_file" # will check if the task exists (-q to search without displaying matching lines)
+if ! grep -q "^$task_id|" "$tasks_file" # will check if the task exists 
 then
 echo "Task not found"
 return
@@ -580,7 +580,7 @@ task_title=$(echo "$task_line" | cut -d'|' -f3) # to get the task title
 echo "Task: $task_title"
 
 #now we have to check if the task we want to delete has another task that depends on it if so we cant delete it
-dependent_task="" #creates an empty variable
+dependent_task="" 
 while IFS='|' read -r id project title priority status due category depends recurrence created completed
 do
 if [ "$id" != "$task_id" ] #will check if the task we are currently reading is not the task we want to delete because we want to check whether other tasks depend on the task thhat the user selected
@@ -606,7 +606,7 @@ echo "Deletion cancelled."
 return
 fi
 
-temp_file="$data_dir/tasks.tmp" #creates a path for a temporary file
+temp_file="$data_dir/tasks.tmp" 
 > "$temp_file" #we need a temporary file because we want to remove one task without deleting the other tasks
 
 while IFS= read -r line #will reads the tasks file line by line
@@ -622,6 +622,105 @@ mv "$temp_file" "$tasks_file" #it will moves the temporary file to the original 
 echo "[$(date '+%Y-%m-%d %H:%M:%S')] DELETE $task_id - $task_title" >> "$activity_file" #will insert the update in activity file
 
 echo "Task deleted successfully!!!!!!!!!!!!!!!!"
+}
+# List tasks in aligned columns, sorted by priority then due date
+list_tasks() {
+    echo ""
+    echo "========== LIST TASKS =========="
+    echo ""
+
+    if [ ! -s "$tasks_file" ]
+    then
+        echo "No tasks found."
+        echo ""
+        return
+    fi
+
+    IFS= read -r -p "Filter by project ID (press Enter for all): " filter_project
+
+    while true
+    do
+        IFS= read -r -p "Filter by status (Pending/In-Progress/Completed, or Enter for all): " filter_status
+
+        if [ -z "$filter_status" ]
+        then
+            break
+        fi
+
+        # Convert input to lowercase
+        filter_status_lower=$(echo "$filter_status" | tr '[A-Z]' '[a-z]')
+
+        case "$filter_status_lower" in
+            pending) filter_status="Pending"
+                break ;;
+            "in-progress"|"in progress") filter_status="In-Progress"
+                break ;;
+            completed) filter_status="Completed"
+                break ;;
+            *) echo "Invalid status. Try again." ;;
+        esac
+    done
+
+    temp_file=$(mktemp "$data_dir/.tmp.XXXXXX")
+
+    while IFS='|' read -r id project_id title priority status due_date category depends_on recurrence created_date completed_date
+    do
+        if [ -n "$filter_project" ] && [ "$project_id" != "$filter_project" ]
+        then
+            continue
+        fi
+
+        if [ -n "$filter_status" ] && [ "$status" != "$filter_status" ]
+        then
+            continue
+        fi
+
+        # Rank priority so sort puts High , Medium , Low
+        case "$priority" in
+            High) prio_rank=1 ;;
+            Medium) prio_rank=2 ;;
+            Low) prio_rank=3 ;;
+            *) prio_rank=4 ;;
+        esac
+
+        # Check if task is blocked
+        display_title="$title"
+        if [ "$status" != "Completed" ] && [ "$depends_on" != "-" ] && [ -n "$depends_on" ]
+        then
+            for dep in $(echo "$depends_on" | tr ',' ' ')
+            do
+                dep_status=$(grep "^$dep|" "$tasks_file" | cut -d'|' -f5)
+                if [ "$dep_status" != "Completed" ]
+                then
+                    display_title="$title [BLOCKED]"
+                    break
+                fi
+            done
+        fi
+
+        echo "$prio_rank|$due_date|$id|$project_id|$priority|$status|$category|$display_title" >> "$temp_file"
+    done < "$tasks_file"
+
+    if [ ! -s "$temp_file" ]
+    then
+        echo ""
+        echo "No tasks match your filters."
+        rm -f "$temp_file"
+        echo ""
+        return
+    fi
+
+    echo ""
+    printf "%-6s %-6s %-8s %-12s %-11s %-10s %s\n" "ID" "PROJ" "PRIO" "STATUS" "DUE DATE" "CATEGORY" "TITLE"
+    echo "--------------------------------------------------------------------------------"
+
+    sort "$temp_file" | while IFS='|' read -r prio_rank due_date id project_id priority status category display_title
+    do
+        printf "%-6s %-6s %-8s %-12s %-11s %-10s %s\n" "$id" "$project_id" "$priority" "$status" "$due_date" "$category" "$display_title"
+    done
+
+    rm -f "$temp_file"
+    echo ""
 }
 
 main_menu
