@@ -769,9 +769,33 @@ echo ""
 
 #=====================================================================================================================================================================
 delete_task(){
+echo ""
 echo "========== DELETE TASK =========="
+echo ""
 
-read -p "Enter task ID: " task_id
+# Check if there are any projects
+if [ ! -s "$projects_file" ]
+then
+echo "There are no projects available."
+echo "Please add a project first."
+echo "You cannot delete a task because there is no project."
+echo "Returning to the main menu..."
+echo ""
+return
+fi
+
+# Check if there are any tasks
+if [ ! -s "$tasks_file" ]
+then
+echo "There are no tasks available."
+echo "You cannot delete a task because no tasks have been added."
+echo "Please add a task first."
+echo "Returning to the main menu..."
+echo ""
+return
+fi
+
+read -r -p "Enter task ID: " task_id
 
 if ! [[ "$task_id" =~ ^T[0-9]{3}$ ]] #if taskID doesn't start with a T and end with a number of a 3 digits if will enter the if statment and print invalid id
 then
@@ -779,7 +803,7 @@ echo "Invalid task ID."
 return
 fi
 
-if ! grep -q "^$task_id|" "$tasks_file" # will check if the task exists 
+if ! grep -q "^$task_id|" "$tasks_file" # will check if the task exists
 then
 echo "Task not found"
 return
@@ -791,34 +815,44 @@ task_title=$(echo "$task_line" | cut -d'|' -f3) # to get the task title
 echo "Task: $task_title"
 
 #now we have to check if the task we want to delete has another task that depends on it if so we cant delete it
-dependent_task="" 
+dependent_tasks=""
+
 while IFS='|' read -r id project title priority status due category depends recurrence created completed
 do
 if [ "$id" != "$task_id" ] #will check if the task we are currently reading is not the task we want to delete because we want to check whether other tasks depend on the task thhat the user selected
 then
 case ",$depends," in
-*,"$task_id,"*) dependent_task="$id" ;;
+*,"$task_id,"*) dependent_tasks="$dependent_tasks $id" ;;
 esac
 fi
 done < "$tasks_file"
 
-if [ -n "$dependent_task" ] #-n checks whether a string is not empty
+if [ -n "$dependent_tasks" ] #-n checks whether a string is not empty
 then
-echo "Cannot delete this task. Another task depends on it."
+echo "Cannot delete this task. Other tasks depend on it."
+echo "The following tasks depend on $task_id:"
+for dependent_id in $dependent_tasks
+do
+echo "$dependent_id"
+done
+echo "Please resolve the dependencies before deleting this task."
+echo ""
 return
 fi
 
-echo "Are you sure you want to delete $task_title? (y/n)"
-read answer
+echo ""
+echo "Are you sure you want to delete $task_title? (y/N)"
+read -r answer
 
 if [ "$answer" != "y" ] && [ "$answer" != "Y" ]
 then
 echo "Deletion cancelled."
+echo ""
 return
 fi
 
-temp_file="$data_dir/tasks.tmp" 
-> "$temp_file" #we need a temporary file because we want to remove one task without deleting the other tasks
+temp_file="$data_dir/tasks.tmp.$$"
+: > "$temp_file" #we need a temporary file because we want to remove one task without deleting the other tasks
 
 while IFS= read -r line #will reads the tasks file line by line
 do
@@ -828,11 +862,29 @@ echo "$line" >> "$temp_file" # >> will appends the line to the temporary file
 fi
 done < "$tasks_file"
 
+# Check if the temporary file was created successfully
+if [ ! -f "$temp_file" ]
+then
+echo "Error: Could not create temporary file."
+return
+fi
+
 mv "$temp_file" "$tasks_file" #it will moves the temporary file to the original tasks file location
 
-echo "[$(date '+%Y-%m-%d %H:%M:%S')] DELETE $task_id - $task_title" >> "$activity_file" #will insert the update in activity file
+if [ $? -ne 0 ]
+then
+echo "Error: Could not update tasks file."
+rm -f "$temp_file"
+echo "Task was not deleted."
+echo ""
+return
+fi
 
+echo "[$(date '+%Y-%m-%d %H:%M:%S')] DELETE $task_id - \"$task_title\"" >> "$activity_file" #will insert the update in activity file
+
+echo ""
 echo "Task deleted successfully!!!!!!!!!!!!!!!!"
+echo ""
 }
 #=====================================================================================================================================================================
 # List tasks in aligned columns, sorted by priority then due date
