@@ -1228,6 +1228,71 @@ export_completed_tasks()
     echo ""
 }
 #=====================================================================================================================================================================
+# Display the last N entries of activity.log, or all entries for a given project or task ID
+activity_history() 
+{
+    echo ""
+    echo "========== ACTIVITY HISTORY =========="
+    echo ""
+    if [ ! -s "$activity_file" ]
+    then
+        echo "No activity recorded yet."
+        echo ""
+        return
+    fi
+    while true
+    do
+        echo "1. View last N entries"
+        echo "2. View entries for a project or task ID"
+        echo "0. Back to main menu"
+        echo ""
+        IFS= read -r -p "Enter your choice: " history_choice
+        echo ""
+        case "$history_choice" in
+            1|2) break ;;
+            0) return ;;
+            *) echo "Invalid choice. Try again."
+                echo "" ;;
+        esac
+    done
+    case "$history_choice" in
+        1)
+            while true
+            do
+                IFS= read -r -p "Enter number of entries to show: " num_entries
+                if [ -n "$num_entries" ] && echo "$num_entries" | grep '^[0-9][0-9]*$' > /dev/null && [ "$num_entries" -gt 0 ]
+                then
+                    break
+                else
+                    echo "Please enter a positive number. Try again."
+                fi
+            done
+            echo ""
+            tail -n "$num_entries" "$activity_file"
+            ;;
+        2)
+            while true
+            do
+                IFS= read -r -p "Enter project or task ID (e.g. P001 or T014): " target_id
+                if [ -n "$target_id" ] && echo "$target_id" | grep '^[PT][0-9][0-9][0-9]$' > /dev/null
+                then
+                    break
+                else
+                    echo "Invalid ID format. Try again."
+                fi
+            done
+            echo ""
+            if grep "$target_id" "$activity_file"
+            then
+                :
+            else
+                echo "No activity entries found for $target_id."
+            fi
+            ;;
+    esac
+    echo ""
+}
+#=====================================================================================================================================================================
 
 #=====================================================================================================================================================================
 main_menu
