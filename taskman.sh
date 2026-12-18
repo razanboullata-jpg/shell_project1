@@ -30,7 +30,7 @@ fi
 
 TODAY="${TODAY:-$(date +%F)}" #if Today already has a value it will use that value if it's empty it will use the date from date +%F
 #$F gives the date format like this=year-month-day
-
+#=====================================================================================================================================================================
 main_menu() {
 
 while true #infinite loop
@@ -77,7 +77,7 @@ case "$choice" in #to check the value stored in choice that the user has entered
 esac
 done
 }
-
+#=====================================================================================================================================================================
 manage_projects() { #created a function called manage_projects
 while true
 do
@@ -101,7 +101,7 @@ case "$choice" in
 esac
 done
 }
-
+#=====================================================================================================================================================================
 add_projects() {
 
 echo ""
@@ -210,7 +210,7 @@ fi
 rm -f "$temp_file" #to delete the temporary file stored in the variable temp_file
 echo ""
 }
-
+#=====================================================================================================================================================================
 add_task(){
 echo ""
 echo "========== ADD TASK =========="
@@ -370,7 +370,7 @@ echo "Task added successfully!!!!"
 echo "Task ID: $task_id"
 echo ""
 }
-
+#=====================================================================================================================================================================
 update_task(){
 echo ""
 echo "========== UPDATE TASK =========="
@@ -481,7 +481,7 @@ echo ""
 echo "Task updated successfully!!!"
 echo ""
 }
-
+#=====================================================================================================================================================================
 change_task_status(){
 echo ""
 echo "========== CHANGE TASK STATUS =========="
@@ -556,7 +556,7 @@ echo "Task status changed successfully!!!!!!!!!!!"
 echo "New status: $new_status"
 echo ""
 }
-
+#=====================================================================================================================================================================
 delete_task(){
 echo "========== DELETE TASK =========="
 
@@ -623,33 +623,29 @@ echo "[$(date '+%Y-%m-%d %H:%M:%S')] DELETE $task_id - $task_title" >> "$activit
 
 echo "Task deleted successfully!!!!!!!!!!!!!!!!"
 }
+#=====================================================================================================================================================================
 # List tasks in aligned columns, sorted by priority then due date
-list_tasks() {
+list_tasks() 
+{
     echo ""
     echo "========== LIST TASKS =========="
     echo ""
-
     if [ ! -s "$tasks_file" ]
     then
         echo "No tasks found."
         echo ""
         return
     fi
-
     IFS= read -r -p "Filter by project ID (press Enter for all): " filter_project
-
     while true
     do
         IFS= read -r -p "Filter by status (Pending/In-Progress/Completed, or Enter for all): " filter_status
-
         if [ -z "$filter_status" ]
         then
             break
         fi
-
         # Convert input to lowercase
         filter_status_lower=$(echo "$filter_status" | tr '[A-Z]' '[a-z]')
-
         case "$filter_status_lower" in
             pending) filter_status="Pending"
                 break ;;
@@ -660,21 +656,17 @@ list_tasks() {
             *) echo "Invalid status. Try again." ;;
         esac
     done
-
     temp_file=$(mktemp "$data_dir/.tmp.XXXXXX")
-
     while IFS='|' read -r id project_id title priority status due_date category depends_on recurrence created_date completed_date
     do
         if [ -n "$filter_project" ] && [ "$project_id" != "$filter_project" ]
         then
             continue
         fi
-
         if [ -n "$filter_status" ] && [ "$status" != "$filter_status" ]
         then
             continue
         fi
-
         # Rank priority so sort puts High , Medium , Low
         case "$priority" in
             High) prio_rank=1 ;;
@@ -682,7 +674,6 @@ list_tasks() {
             Low) prio_rank=3 ;;
             *) prio_rank=4 ;;
         esac
-
         # Check if task is blocked
         display_title="$title"
         if [ "$status" != "Completed" ] && [ "$depends_on" != "-" ] && [ -n "$depends_on" ]
@@ -697,10 +688,8 @@ list_tasks() {
                 fi
             done
         fi
-
         echo "$prio_rank|$due_date|$id|$project_id|$priority|$status|$category|$display_title" >> "$temp_file"
     done < "$tasks_file"
-
     if [ ! -s "$temp_file" ]
     then
         echo ""
@@ -709,18 +698,151 @@ list_tasks() {
         echo ""
         return
     fi
-
     echo ""
     printf "%-6s %-6s %-8s %-12s %-11s %-10s %s\n" "ID" "PROJ" "PRIO" "STATUS" "DUE DATE" "CATEGORY" "TITLE"
     echo "--------------------------------------------------------------------------------"
-
     sort "$temp_file" | while IFS='|' read -r prio_rank due_date id project_id priority status category display_title
     do
         printf "%-6s %-6s %-8s %-12s %-11s %-10s %s\n" "$id" "$project_id" "$priority" "$status" "$due_date" "$category" "$display_title"
     done
-
     rm -f "$temp_file"
     echo ""
 }
+#=====================================================================================================================================================================
+# Search tasks by keyword in title (case-insensitive), category, or priority
+search_tasks() 
+{
+    echo ""
+    echo "========== SEARCH TASKS =========="
+    echo ""
+    if [ ! -s "$tasks_file" ]
+    then
+        echo "No tasks found."
+        echo ""
+        return
+    fi
+    while true
+    do
+        echo "1. Search by keyword in title"
+        echo "2. Search by category"
+        echo "3. Search by priority"
+        echo "0. Back to main menu"
+        echo ""
+        IFS= read -r -p "Enter your choice: " search_type
+        echo ""
+        case "$search_type" in
+            1|2|3) break ;;
+            0) return ;;
+            *) echo "Invalid choice. Try again."
+                echo "" ;;
+        esac
+    done
+    case "$search_type" in
+        1)
+            while true
+            do
+                IFS= read -r -p "Enter keyword: " keyword
+                if [ -z "$keyword" ]
+                then
+                    echo "Keyword cannot be empty. Try again."
+                else
+                    keyword_lower=$(echo "$keyword" | tr '[A-Z]' '[a-z]')
+                    break
+                fi
+            done
+            ;;
+        2)
+            while true
+            do
+                IFS= read -r -p "Enter category (one word): " search_category
+                if [ -n "$search_category" ] && echo "$search_category" | grep '^[A-Za-z][A-Za-z]*$' > /dev/null
+                then
+                    search_category_lower=$(echo "$search_category" | tr '[A-Z]' '[a-z]')
+                    break
+                else
+                    echo "Category must contain letters only. Try again."
+                fi
+            done
+            ;;
+        3)
+            while true
+            do
+                IFS= read -r -p "Enter priority (High/Medium/Low): " search_priority
+                search_priority_lower=$(echo "$search_priority" | tr '[A-Z]' '[a-z]')
+                case "$search_priority_lower" in
+                    high) search_priority="High"
+                        break ;;
+                    medium) search_priority="Medium"
+                        break ;;
+                    low) search_priority="Low"
+                        break ;;
+                    *) echo "Invalid priority. Try again." ;;
+                esac
+            done
+            ;;
+    esac
+    count=0
+    while IFS='|' read -r id project_id title priority status due_date category depends_on recurrence created_date completed_date
+    do
+        match=0
+        case "$search_type" in
+            1)
+                title_lower=$(echo "$title" | tr '[A-Z]' '[a-z]')
+                case "$title_lower" in
+                    *"$keyword_lower"*) match=1 ;;
+                esac
+                ;;
+            2)
+                category_lower=$(echo "$category" | tr '[A-Z]' '[a-z]')
+                if [ "$category_lower" = "$search_category_lower" ]
+                then
+                    match=1
+                fi
+                ;;
+            3)
+                if [ "$priority" = "$search_priority" ]
+                then
+                    match=1
+                fi
+                ;;
+        esac
+        if [ "$match" -eq 1 ]
+        then
+            # Check if task is blocked
+            display_title="$title"
+            if [ "$status" != "Completed" ] && [ "$depends_on" != "-" ] && [ -n "$depends_on" ]
+            then
+                for dep in $(echo "$depends_on" | tr ',' ' ')
+                do
+                    dep_status=$(grep "^$dep|" "$tasks_file" | cut -d'|' -f5)
+                    if [ "$dep_status" != "Completed" ]
+                    then
+                        display_title="$title [BLOCKED]"
+                        break
+                    fi
+                done
+            fi
+            if [ "$count" -eq 0 ]
+            then
+                echo ""
+                printf "%-6s %-6s %-8s %-12s %-11s %-10s %s\n" "ID" "PROJ" "PRIO" "STATUS" "DUE DATE" "CATEGORY" "TITLE"
+                echo "--------------------------------------------------------------------------------"
+            fi
+            printf "%-6s %-6s %-8s %-12s %-11s %-10s %s\n" "$id" "$project_id" "$priority" "$status" "$due_date" "$category" "$display_title"
+            count=$((count + 1))
+        fi
+    done < "$tasks_file"
+    if [ "$count" -eq 0 ]
+    then
+        echo ""
+        echo "No matching tasks found."
+    else
+        echo "--------------------------------------------------------------------------------"
+        echo "Total matching tasks: $count"
+    fi
+    echo ""
+}
+#=====================================================================================================================================================================
 
+#=====================================================================================================================================================================
 main_menu
