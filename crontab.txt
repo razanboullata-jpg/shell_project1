@@ -1,6 +1,6 @@
 0 8 * * * /absolute/path/to/taskman.sh -n
-#file contains one line that schedules the notification function to run automatically every day at 8:00 AM.
-#The 0 represents the minute, 8 represents the hour, and the three asterisks (* * *) mean every day of the month, every month,
+#this file contains one line that schedules the notification function to run automatically every day at 8:00 AM.
+#the 0 represents the minute, 8 represents the hour, and the three asterisks (* * *) mean every day of the month, every month,
 #and every day of the week. The command /absolute/path/to/taskman.sh -n runs our Bash script with the -n option, which tells it to execute 
 #the notification function. This function checks for overdue tasks and tasks due within the next two days, then saves the notifications in notifications.log.
 
