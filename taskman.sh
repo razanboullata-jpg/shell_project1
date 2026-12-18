@@ -383,8 +383,33 @@ echo ""
 echo "========== UPDATE TASK =========="
 echo ""
 
+# Check if there are any projects
+if [ ! -s "$projects_file" ]
+then
+echo "There are no projects available."
+echo "You cannot update a task because no projects exist."
+echo ""
+return
+fi
+
+# Check if there are any tasks
+if [ ! -s "$tasks_file" ]
+then
+echo "There are no tasks available to update."
+echo ""
+return
+fi
+
 read -r -p "Enter task ID: " task_id # ask for the task ID
 echo ""
+
+# Check if the task ID has the correct format
+if ! [[ "$task_id" =~ ^T[0-9]{3}$ ]]
+then
+echo "Invalid task ID."
+echo ""
+return
+fi
 
 task_line=$(grep "^$task_id|" "$tasks_file") # will check if the task exists
 
@@ -421,6 +446,7 @@ echo "Title cannot contain |"
 echo ""
 return
 fi
+
 title="$new_title" # will change the old title to the new one
 fi
 
@@ -439,7 +465,7 @@ return #will return to the main menu if invaled priority was entered
 esac
 fi
 
-read -r -p "Enter new due date (YYYY-MM-DD): " new_due # will ask the user for the new due date
+read -r -p "Enter new due date (YYYY-MM-DD): " new_due # will ask the user for the new due
 
 if [ -n "$new_due" ] # will chech if the user entered a new due
 then
@@ -450,6 +476,15 @@ echo "Invalid date."
 echo ""
 return
 fi
+
+# Check that the new due date is not before TODAY
+if [[ "$new_due" < "$TODAY" ]]
+then
+echo "Due date cannot be earlier than today."
+echo ""
+return
+fi
+
 due_date="$new_due" #if everything is right the new due will be placed in the old due place
 fi
 
@@ -466,7 +501,15 @@ fi
 category="$new_category"
 fi
 
-temp_file=$(mktemp "$data_dir/.tmp.XXXXXX") #we create a temporary file inside the data folder so we dont risk losing our original info if something goes wrong
+# Create a temporary file inside the data folder
+temp_file="$data_dir/tasks.tmp.$$"
+
+if ! : > "$temp_file"
+then
+echo "Error: Could not create temporary file."
+echo ""
+return
+fi
 
 while IFS= read -r line # this will read the task_file line by line
 do
@@ -479,10 +522,16 @@ echo "$line" >> "$temp_file" #if another ID task we will copy the original line 
 fi
 done < "$tasks_file"
 
-mv "$temp_file" "$tasks_file" # replace the old file with the temporary file
+if ! mv "$temp_file" "$tasks_file"
+then
+echo "Error: Could not update the tasks file."
+rm -f "$temp_file"
+echo ""
+return
+fi
 
 # record the update in the activity log
-echo "[$(date '+%F %T')] (UPDATE) $task_id - Task information updated" >> "$activity_file"
+echo "[$(date '+%F %T')] UPDATE $task_id - Task information updated" >> "$activity_file"
 
 echo ""
 echo "Task updated successfully!!!"
