@@ -1414,6 +1414,48 @@ parse_args()
     fi
 }
 #=====================================================================================================================================================================
+# Show an alert on startup for overdue tasks and non-completed tasks due within 2 days
+startup_deadline_alert()
+{
+    if [ ! -s "$tasks_file" ]
+    then
+        return
+    fi
+
+    today_epoch=$(date -d "$TODAY" +%s)
+    overdue_count=0
+    soon_count=0
+
+    while IFS='|' read -r id project_id title priority status due_date category depends_on recurrence created_date completed_date
+    do
+        if [ "$status" = "Completed" ]
+        then
+            continue
+        fi
+
+        due_epoch=$(date -d "$due_date" +%s)
+        diff_days=$(( (due_epoch - today_epoch) / 86400 ))
+
+        if [ "$diff_days" -lt 0 ]
+        then
+            overdue_count=$((overdue_count + 1))
+        elif [ "$diff_days" -le 2 ]
+        then
+            soon_count=$((soon_count + 1))
+        fi
+    done < "$tasks_file"
+
+    if [ "$overdue_count" -gt 0 ] || [ "$soon_count" -gt 0 ]
+    then
+        echo ""
+        echo "========== DEADLINE ALERT ($TODAY) =========="
+        echo "Overdue tasks: $overdue_count"
+        echo "Due within 2 days (including today): $soon_count"
+        echo "=============================================="
+        echo ""
+    fi
+}
+#=====================================================================================================================================================================
 parse_args "$@"
 
 if [ "$run_notify" -eq 1 ]
@@ -1422,6 +1464,6 @@ then
     exit 0
 fi
 #=====================================================================================================================================================================
-
+startup_deadline_alert
 #=====================================================================================================================================================================
 main_menu
