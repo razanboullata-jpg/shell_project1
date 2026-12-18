@@ -1059,7 +1059,8 @@ project_progress_report()
 }
 #=====================================================================================================================================================================
 # Display summary statistics: totals by status, priority, category, completion %, last 7 days, and on-time vs late
-calculate_statistics() {
+calculate_statistics() 
+{
     echo ""
     echo "========== STATISTICS SUMMARY ($TODAY) =========="
     echo ""
@@ -1143,6 +1144,88 @@ calculate_statistics() {
     printf "%-28s %d\n" "Completed late:" "$late_count"
     echo ""
     rm -f "$categories_file"
+}
+#=====================================================================================================================================================================
+# Export all completed tasks (or those of one project) to completed_YYYY-MM-DD.txt sorted by completion date
+export_completed_tasks() 
+{
+    echo ""
+    echo "========== EXPORT COMPLETED TASKS =========="
+    echo ""
+    if [ ! -s "$tasks_file" ]
+    then
+        echo "No tasks found."
+        echo ""
+        return
+    fi
+    while true
+    do
+        IFS= read -r -p "Enter project ID to export (press Enter for all projects): " filter_project
+        if [ -z "$filter_project" ]
+        then
+            break
+        fi
+        found=0
+        while IFS='|' read -r pid pname powner pcreated pstatus
+        do
+            if [ "$pid" = "$filter_project" ]
+            then
+                found=1
+                break
+            fi
+        done < "$projects_file"
+        if [ "$found" -eq 1 ]
+        then
+            break
+        else
+            echo "Project not found. Try again."
+        fi
+    done
+    export_file="$data_dir/completed_${TODAY}.txt"
+    if [ -f "$export_file" ]
+    then
+        IFS= read -r -p "File $export_file already exists. Overwrite? (y/N): " answer
+        if [ "$answer" != "y" ] && [ "$answer" != "Y" ]
+        then
+            echo "Export cancelled."
+            echo ""
+            return
+        fi
+    fi
+    temp_file=$(mktemp "$data_dir/.tmp.XXXXXX")
+    export_temp=$(mktemp "$data_dir/.tmp.XXXXXX")
+    completed_count=0
+    while IFS='|' read -r id project_id title priority status due_date category depends_on recurrence created_date completed_date
+    do
+        if [ "$status" != "Completed" ]
+        then
+            continue
+        fi
+        if [ -n "$filter_project" ] && [ "$project_id" != "$filter_project" ]
+        then
+            continue
+        fi
+        echo "$completed_date|$id|$project_id|$title|$priority|$status|$due_date|$category|$depends_on|$recurrence|$created_date|$completed_date" >> "$temp_file"
+        completed_count=$((completed_count + 1))
+    done < "$tasks_file"
+    if [ -z "$filter_project" ]
+    then
+        echo "Completed Tasks Report | Date: $TODAY | Scope: All Projects | Tasks: $completed_count" > "$export_temp"
+    else
+        echo "Completed Tasks Report | Date: $TODAY | Project: $filter_project | Tasks: $completed_count" > "$export_temp"
+    fi
+    if [ -s "$temp_file" ]
+    then
+        sort "$temp_file" | while IFS='|' read -r sort_date id project_id title priority status due_date category depends_on recurrence created_date completed_date
+        do
+            echo "$id|$project_id|$title|$priority|$status|$due_date|$category|$depends_on|$recurrence|$created_date|$completed_date" >> "$export_temp"
+        done
+    fi
+    mv "$export_temp" "$export_file"
+    rm "$temp_file"
+    echo ""
+    echo "Exported $completed_count completed task(s) to $export_file."
+    echo ""
 }
 #=====================================================================================================================================================================
 
