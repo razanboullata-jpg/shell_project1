@@ -935,6 +935,66 @@ deadline_view()
     echo ""
 }
 #=====================================================================================================================================================================
+# Display every blocked task along with the dependencies blocking it and their current status
+show_blocked_tasks() {
+    echo ""
+    echo "========== BLOCKED TASKS REPORT =========="
+    echo ""
+    if [ ! -s "$tasks_file" ]
+    then
+        echo "No tasks found."
+        echo ""
+        return
+    fi
+    blocked_count=0
+    while IFS='|' read -r id project_id title priority status due_date category depends_on recurrence created_date completed_date
+    do
+        if [ "$status" = "Completed" ] || [ "$depends_on" = "-" ] || [ -z "$depends_on" ]
+        then
+            continue
+        fi
+        blocking_list=""
+        for dep in $(echo "$depends_on" | tr ',' ' ')
+        do
+            dep_line=$(grep "^$dep|" "$tasks_file")
+            if [ -n "$dep_line" ]
+            then
+                dep_status=$(echo "$dep_line" | cut -d'|' -f5)
+                if [ "$dep_status" != "Completed" ]
+                then
+                    if [ -z "$blocking_list" ]
+                    then
+                        blocking_list="$dep ($dep_status)"
+                    else
+                        blocking_list="$blocking_list, $dep ($dep_status)"
+                    fi
+                fi
+            else
+                if [ -z "$blocking_list" ]
+                then
+                    blocking_list="$dep (Not Found)"
+                else
+                    blocking_list="$blocking_list, $dep (Not Found)"
+                fi
+            fi
+        done
+        if [ -n "$blocking_list" ]
+        then
+            blocked_count=$((blocked_count + 1))
+            printf "%-6s %-6s %-12s %s\n" "$id" "$project_id" "$status" "$title"
+            echo "       Blocked by: $blocking_list"
+            echo "--------------------------------------------------------------------------------"
+        fi
+    done < "$tasks_file"
+    if [ "$blocked_count" -eq 0 ]
+    then
+        echo "No blocked tasks found."
+    else
+        echo "Total blocked tasks: $blocked_count"
+    fi
+    echo ""
+}
+#=====================================================================================================================================================================
 
 #=====================================================================================================================================================================
 main_menu
